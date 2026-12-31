@@ -1,0 +1,79 @@
+
+# ==========================================
+# MEDISHARE - GITIGNORE
+# ==========================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.json
+
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Frontend build files
+dist/
+build/
+.vite/
+.vercel/
+
+# Python virtual environments
+.venv/
+.venv313/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Python distribution files
+*.egg-info/
+.eggs/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Testing and coverage
+coverage/
+.coverage
+htmlcov/
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Private uploads
+uploads/
+
+# Deployment caches
+.cache/

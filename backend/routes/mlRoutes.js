@@ -1,29 +1,11 @@
-// ==========================================
-// MEDISHARE MACHINE LEARNING ROUTES
-// ==========================================
-
 const express = require("express");
 
-// Import database models
-
 const User = require("../models/User");
-
 const Medicine = require("../models/Medicine");
+const MedicineRequest = require("../models/MedicineRequest");
 
-const MedicineRequest =
-    require("../models/MedicineRequest");
-
-// Import authentication middleware
-
-const {
-    protect
-} = require("../middleware/authMiddleware");
-
-// Import role authorization middleware
-
-const {
-    authorizeRoles
-} = require("../middleware/roleMiddleware");
+const { protect } = require("../middleware/authMiddleware");
+const { authorizeRoles } = require("../middleware/roleMiddleware");
 
 const router = express.Router();
 
@@ -31,12 +13,12 @@ const router = express.Router();
 // ML SERVICE CONFIGURATION
 // ==========================================
 
-const ML_SERVICE_URL =
+const ML_SERVICE_URL = (
     process.env.ML_SERVICE_URL ||
-    "http://127.0.0.1:8000";
+    "http://127.0.0.1:8000"
+).trim().replace(/\/+$/, "");
 
 const MAX_CANDIDATES = 500;
-
 const MAX_ML_QUANTITY = 100000;
 
 // ==========================================
@@ -54,24 +36,15 @@ router.use(
 // ==========================================
 
 router.use((req, res, next) => {
-
-    if (
-        process.env.MEDISHARE_ML_DEMO !== "true"
-    ) {
-
+    if (process.env.MEDISHARE_ML_DEMO !== "true") {
         return res.status(503).json({
-
             success: false,
-
             message:
                 "Synthetic ML demonstration mode is disabled."
-
         });
-
     }
 
     next();
-
 });
 
 // ==========================================
@@ -79,47 +52,30 @@ router.use((req, res, next) => {
 // ==========================================
 
 async function callMLService(endpoint, method, data) {
-
     const options = {
-
         method,
-
         headers: {
-
             "Content-Type": "application/json"
-
         },
-
         signal: AbortSignal.timeout(10000),
-
         redirect: "error"
-
     };
 
     if (data !== undefined) {
-
         options.body = JSON.stringify(data);
-
     }
 
     const response = await fetch(
-
         `${ML_SERVICE_URL}${endpoint}`,
-
         options
-
     );
 
     const result = await response.json();
 
     return {
-
         status: response.status,
-
         data: result
-
     };
-
 }
 
 // ==========================================
@@ -132,57 +88,35 @@ async function handleMLRequest(
     method,
     data
 ) {
-
     try {
-
         const result = await callMLService(
-
             endpoint,
-
             method,
-
             data
-
         );
 
         if (result.status >= 500) {
-
             return res.status(502).json({
-
                 success: false,
-
                 message:
                     "The ML service could not process this request."
-
             });
-
         }
 
-        return res.status(
-            result.status
-        ).json(result.data);
+        return res.status(result.status).json(result.data);
 
     } catch (error) {
-
         console.error(
-
             "ML service error:",
-
             error.name
-
         );
 
         return res.status(503).json({
-
             success: false,
-
             message:
                 "ML service is currently unavailable."
-
         });
-
     }
-
 }
 
 // ==========================================
@@ -191,17 +125,11 @@ async function handleMLRequest(
 // ==========================================
 
 router.get("/health", async (req, res) => {
-
     return handleMLRequest(
-
         res,
-
         "/health",
-
         "GET"
-
     );
-
 });
 
 // ==========================================
@@ -210,35 +138,23 @@ router.get("/health", async (req, res) => {
 // ==========================================
 
 router.post("/demand", async (req, res) => {
-
     if (
         !req.body ||
         typeof req.body !== "object" ||
         Array.isArray(req.body)
     ) {
-
         return res.status(400).json({
-
             success: false,
-
             message: "Invalid request body."
-
         });
-
     }
 
     return handleMLRequest(
-
         res,
-
         "/predict-demand",
-
         "POST",
-
         req.body
-
     );
-
 });
 
 // ==========================================
@@ -247,35 +163,23 @@ router.post("/demand", async (req, res) => {
 // ==========================================
 
 router.post("/wastage", async (req, res) => {
-
     if (
         !req.body ||
         typeof req.body !== "object" ||
         Array.isArray(req.body)
     ) {
-
         return res.status(400).json({
-
             success: false,
-
             message: "Invalid request body."
-
         });
-
     }
 
     return handleMLRequest(
-
         res,
-
         "/predict-wastage",
-
         "POST",
-
         req.body
-
     );
-
 });
 
 // ==========================================
@@ -284,64 +188,51 @@ router.post("/wastage", async (req, res) => {
 // ==========================================
 
 router.get("/hotspots", async (req, res) => {
-
     return handleMLRequest(
-
         res,
-
         "/hotspots",
-
         "GET"
-
     );
-
 });
 
 // ==========================================
 // DATABASE-BACKED SMART MATCHING
 // GET /api/ml/matches
+// ADMIN ONLY
 // ==========================================
 
 router.get(
-
     "/matches",
 
     authorizeRoles("admin"),
 
     async (req, res) => {
-
         try {
 
-            // **********************************
+            // ==================================
             // STEP 1: GET CURRENT UTC DATE
-            // **********************************
+            // ==================================
 
             const today = new Date();
 
             today.setUTCHours(0, 0, 0, 0);
 
-            // **********************************
+            // ==================================
             // STEP 2: RETRIEVE PENDING REQUESTS
-            // **********************************
+            // ==================================
 
             const requestResults =
                 await MedicineRequest.find({
-
                     status: "Pending",
-
                     demoOnly: true
-
                 })
                 .select(
                     "_id medicineId donorId ngoId " +
                     "requestedQuantity createdAt"
                 )
                 .sort({
-
                     createdAt: 1,
-
                     _id: 1
-
                 })
                 .limit(MAX_CANDIDATES + 1)
                 .lean();
@@ -352,63 +243,44 @@ router.get(
             const pendingRequests =
                 requestResults.slice(0, MAX_CANDIDATES);
 
-            // **********************************
+            // ==================================
             // STEP 3: HANDLE EMPTY REQUEST LIST
-            // **********************************
+            // ==================================
 
             if (pendingRequests.length === 0) {
-
                 return res.json({
-
                     success: true,
-
                     algorithm: "Quantity Fit + FIFO",
-
                     total_candidates: 0,
-
                     total_matches: 0,
-
                     scanned_requests: 0,
-
                     has_more_requests: false,
-
                     matches: [],
-
                     demo_only: true,
-
                     message:
                         "No pending synthetic medicine requests found."
-
                 });
-
             }
 
-            // **********************************
+            // ==================================
             // STEP 4: COLLECT MEDICINE IDS
-            // **********************************
+            // ==================================
 
             const medicineIds = [
-
                 ...new Set(
-
                     pendingRequests.map(
-
                         (request) =>
                             String(request.medicineId)
-
                     )
-
                 )
-
             ];
 
-            // **********************************
+            // ==================================
             // STEP 5: GET ELIGIBLE DEMO INVENTORY
-            // **********************************
+            // ==================================
 
             const medicines =
                 await Medicine.find({
-
                     _id: {
                         $in: medicineIds
                     },
@@ -434,7 +306,6 @@ router.get(
                     reviewedAt: {
                         $ne: null
                     }
-
                 })
                 .select(
                     "_id medicineName donorId " +
@@ -442,55 +313,36 @@ router.get(
                 )
                 .lean();
 
-            // Create medicine lookup map
-
             const medicineMap = new Map(
-
                 medicines.map(
-
                     (medicine) => [
-
                         String(medicine._id),
-
                         medicine
-
                     ]
-
                 )
-
             );
 
-            // **********************************
+            // ==================================
             // STEP 6: COLLECT ORGANISATION IDS
-            // **********************************
+            // ==================================
 
             const organizationIds = [
-
                 ...new Set(
-
                     pendingRequests.flatMap(
-
                         (request) => [
-
                             String(request.donorId),
-
                             String(request.ngoId)
-
                         ]
-
                     )
-
                 )
-
             ];
 
-            // **********************************
+            // ==================================
             // STEP 7: GET VERIFIED ORGANISATIONS
-            // **********************************
+            // ==================================
 
             const organizations =
                 await User.find({
-
                     _id: {
                         $in: organizationIds
                     },
@@ -500,34 +352,24 @@ router.get(
                     role: {
                         $in: ["donor", "ngo"]
                     }
-
                 })
                 .select(
                     "_id role organizationName isVerified"
                 )
                 .lean();
 
-            // Create organisation lookup map
-
             const organizationMap = new Map(
-
                 organizations.map(
-
                     (organization) => [
-
                         String(organization._id),
-
                         organization
-
                     ]
-
                 )
-
             );
 
-            // **********************************
+            // ==================================
             // STEP 8: BUILD VALID ML CANDIDATES
-            // **********************************
+            // ==================================
 
             const candidates = [];
 
@@ -553,9 +395,7 @@ router.get(
                 // Skip missing or ineligible records
 
                 if (!medicine || !donor || !ngo) {
-
                     continue;
-
                 }
 
                 // Ensure correct organisation roles
@@ -564,9 +404,7 @@ router.get(
                     donor.role !== "donor" ||
                     ngo.role !== "ngo"
                 ) {
-
                     continue;
-
                 }
 
                 // Ensure medicine belongs to donor
@@ -575,15 +413,12 @@ router.get(
                     String(medicine.donorId) !==
                     String(request.donorId)
                 ) {
-
                     continue;
-
                 }
 
                 // Validate requested quantity
 
                 if (
-
                     !Number.isSafeInteger(
                         request.requestedQuantity
                     ) ||
@@ -592,17 +427,13 @@ router.get(
 
                     request.requestedQuantity >
                         MAX_ML_QUANTITY
-
                 ) {
-
                     continue;
-
                 }
 
                 // Validate available quantity
 
                 if (
-
                     !Number.isSafeInteger(
                         medicine.quantity
                     ) ||
@@ -611,11 +442,8 @@ router.get(
 
                     medicine.quantity >
                         MAX_ML_QUANTITY
-
                 ) {
-
                     continue;
-
                 }
 
                 // Ensure sufficient inventory
@@ -624,9 +452,7 @@ router.get(
                     medicine.quantity <
                     request.requestedQuantity
                 ) {
-
                     continue;
-
                 }
 
                 // Validate request creation date
@@ -637,15 +463,12 @@ router.get(
                 if (
                     Number.isNaN(createdAt.getTime())
                 ) {
-
                     continue;
-
                 }
 
                 // Build FastAPI-compatible candidate
 
                 const candidate = {
-
                     request_id:
                         String(request._id),
 
@@ -660,7 +483,6 @@ router.get(
 
                     created_at:
                         createdAt.toISOString()
-
                 };
 
                 candidates.push(candidate);
@@ -671,27 +493,19 @@ router.get(
                     `${candidate.request_id}:${candidate.medicine_id}`;
 
                 candidateMap.set(candidateKey, {
-
                     candidate,
-
                     medicine,
-
                     donor,
-
                     ngo
-
                 });
-
             }
 
-            // **********************************
+            // ==================================
             // STEP 9: HANDLE NO VALID CANDIDATES
-            // **********************************
+            // ==================================
 
             if (candidates.length === 0) {
-
                 return res.json({
-
                     success: true,
 
                     algorithm: "Quantity Fit + FIFO",
@@ -713,56 +527,40 @@ router.get(
                     message:
                         "No eligible synthetic matching candidates found " +
                         "among the scanned requests."
-
                 });
-
             }
 
-            // **********************************
+            // ==================================
             // STEP 10: SEND DATA TO FASTAPI
-            // **********************************
+            // ==================================
 
             let result;
 
             try {
-
                 result = await callMLService(
-
                     "/match",
-
                     "POST",
-
                     {
                         candidates
                     }
-
                 );
 
             } catch (error) {
-
                 console.error(
-
                     "Matching service error:",
-
                     error.name
-
                 );
 
                 return res.status(503).json({
-
                     success: false,
-
                     message:
                         "ML matching service is temporarily unavailable."
-
                 });
-
             }
 
             // Validate ML response
 
             if (
-
                 result.status !== 200 ||
 
                 !result.data ||
@@ -772,23 +570,17 @@ router.get(
                 result.data.demo_only !== true ||
 
                 !Array.isArray(result.data.matches)
-
             ) {
-
                 return res.status(502).json({
-
                     success: false,
-
                     message:
                         "Invalid response from ML matching service."
-
                 });
-
             }
 
-            // **********************************
+            // ==================================
             // STEP 11: VALIDATE RECOMMENDATIONS
-            // **********************************
+            // ==================================
 
             const matches = [];
 
@@ -796,10 +588,11 @@ router.get(
 
             for (const match of result.data.matches) {
 
-                if (!match || typeof match !== "object") {
-
+                if (
+                    !match ||
+                    typeof match !== "object"
+                ) {
                     continue;
-
                 }
 
                 const candidateKey =
@@ -811,31 +604,23 @@ router.get(
                 // Reject unexpected or duplicate pairs
 
                 if (
-
                     !original ||
 
                     seenMatches.has(candidateKey)
-
                 ) {
-
                     continue;
-
                 }
 
                 // Verify suggested quantity
 
                 if (
-
                     match.suggested_quantity !==
                         original.candidate.requested_quantity ||
 
                     match.suggested_quantity >
                         original.candidate.available_quantity
-
                 ) {
-
                     continue;
-
                 }
 
                 seenMatches.add(candidateKey);
@@ -844,7 +629,6 @@ router.get(
                 // for the final dashboard response
 
                 matches.push({
-
                     request_id:
                         original.candidate.request_id,
 
@@ -883,23 +667,17 @@ router.get(
 
                     status:
                         "Recommendation Only"
-
                 });
-
             }
 
             // Reapply deterministic FIFO ordering
 
             matches.sort((a, b) => {
-
                 const dateDifference =
-
                     new Date(a.created_at).getTime() -
-
                     new Date(b.created_at).getTime();
 
                 return (
-
                     dateDifference ||
 
                     a.request_id.localeCompare(
@@ -909,32 +687,29 @@ router.get(
                     a.medicine_id.localeCompare(
                         b.medicine_id
                     )
-
                 );
-
             });
 
             // Assign ranks
 
             matches.forEach((match, index) => {
-
                 match.rank = index + 1;
-
             });
 
-            // **********************************
+            // ==================================
             // STEP 12: RETURN MATCHING RESULTS
-            // **********************************
+            // ==================================
 
             return res.json({
-
                 success: true,
 
                 algorithm: "Quantity Fit + FIFO",
 
-                total_candidates: candidates.length,
+                total_candidates:
+                    candidates.length,
 
-                total_matches: matches.length,
+                total_matches:
+                    matches.length,
 
                 scanned_requests:
                     pendingRequests.length,
@@ -947,7 +722,6 @@ router.get(
                 demo_only: true,
 
                 notice:
-
                     "Synthetic recommendations only. " +
 
                     "Recommendations are based on a database " +
@@ -965,32 +739,21 @@ router.get(
                     "Separate authorized review and current " +
 
                     "inventory validation are required."
-
             });
 
         } catch (error) {
-
             console.error(
-
                 "Database-backed matching error:",
-
                 error.name
-
             );
 
             return res.status(500).json({
-
                 success: false,
-
                 message:
                     "Unable to generate matching recommendations."
-
             });
-
         }
-
     }
-
 );
 
 // ==========================================

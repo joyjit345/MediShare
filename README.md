@@ -676,94 +676,6 @@ and are not included in this repository.
 
 ---
 
-## 📡 API Reference
-
-### Health Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/health | Backend health |
-| GET | /api/db-status | Database connectivity |
-| GET | /api/ml/health | ML service health |
-
-### Authentication
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/auth/register | Register user |
-| POST | /api/auth/login | Authenticate user |
-| GET | /api/auth/me | Current user profile |
-
-### Medicine Management
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/medicines | Add medicine |
-| GET | /api/medicines | Admin inventory list |
-| GET | /api/medicines/my-inventory | Donor inventory |
-| GET | /api/medicines/available | Available inventory |
-| GET | /api/medicines/:id | Medicine details |
-| PATCH | /api/medicines/:id | Update medicine |
-| DELETE | /api/medicines/:id | Withdraw medicine |
-
-### Organisation Verification
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/verifications/apply | Submit application |
-| GET | /api/verifications/my-status | Application status |
-| GET | /api/verifications | Admin application list |
-
-### Medicine Requests
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/requests | Submit medicine request |
-| GET | /api/requests/my-requests | NGO request history |
-| GET | /api/requests/incoming | Incoming donor requests |
-| GET | /api/requests | Admin request list |
-| GET | /api/requests/:id | Request details |
-| PATCH | /api/requests/:id/cancel | Cancel pending request |
-
-### Workflow Management
-
-| Method | Endpoint | Description |
-|---|---|---|
-| PATCH | /api/workflow/medicines/:id/approve | Demo inventory approval |
-| PATCH | /api/workflow/medicines/:id/reject | Demo inventory rejection |
-| PATCH | /api/workflow/requests/:id/approve | Demo request approval |
-| PATCH | /api/workflow/requests/:id/reject | Demo request rejection |
-| PATCH | /api/workflow/transfers/:id/complete | Simulated transfer completion |
-| PATCH | /api/workflow/transfers/:id/cancel | Cancel transfer |
-| GET | /api/workflow/transfers | Transfer history |
-| GET | /api/workflow/audits | Workflow audit history |
-
-### Machine Learning Integration
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/ml/health | ML service health |
-| POST | /api/ml/demand | Predict monthly demand |
-| POST | /api/ml/wastage | Predict wastage risk |
-| GET | /api/ml/hotspots | Regional cluster information |
-| GET | /api/ml/matches | Admin matching recommendations |
-
-### FastAPI Microservice
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | / | Service information |
-| GET | /health | Model loading status |
-| POST | /predict-demand | Demand prediction |
-| POST | /predict-wastage | Wastage classification |
-| GET | /hotspots | Regional hotspot analysis |
-| POST | /match | Matching recommendations |
-| GET | /docs | Swagger documentation |
-
-Protected Express endpoints require authentication and
-appropriate role permissions.
-
----
 
 ## ☁️ Cloud Deployment
 
@@ -947,27 +859,7 @@ appropriate professional and regulatory oversight.
 
 ---
 
-## ⚠️ Limitations and Disclaimer
 
-MediShare is an educational hackathon prototype.
-
-- All included demonstration data is synthetic.
-- Machine learning models are trained on synthetic data.
-- Predictions are not clinically validated.
-- Model confidence does not represent medical safety.
-- Matching recommendations are advisory only.
-- Administrative demo approval does not establish medicine
-  eligibility or regulatory compliance.
-- The platform does not prescribe or dispense medicines.
-- The platform is not intended for direct patient use.
-- Actual redistribution requires authorised professionals,
-  appropriate storage and quality checks, and compliance
-  with applicable laws and regulations.
-
-MediShare must not be used to distribute expired, unsafe,
-unverified or legally restricted medicines.
-
----
 
 ## 📌 Project Status
 
@@ -995,27 +887,6 @@ unverified or legally restricted medicines.
 
 ---
 
-## 👨‍💻 Developer
-
-### Joyjit Das
-
-**B.Tech — Computer Science and Engineering
-(Artificial Intelligence and Machine Learning)**
-
-Netaji Subhash Engineering College
-
-- GitHub: [joyjit345](https://github.com/joyjit345)
-- Project: [MediShare](https://github.com/joyjit345/MediShare)
-
-Interests:
-
-- Full-Stack Development
-- Artificial Intelligence
-- Machine Learning
-- Data Analytics
-- Software Engineering
-
----
 
 ## 🙏 Acknowledgements
 

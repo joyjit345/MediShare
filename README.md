@@ -1,572 +1,231 @@
 
-# 💊 MediShare — AI-Powered Medicine Redistribution Platform
+# MediShare
 
-![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react)
-![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?logo=nodedotjs)
-![Express](https://img.shields.io/badge/Express.js-REST_API-black?logo=express)
-![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb)
-![Python](https://img.shields.io/badge/Python-Machine_Learning-3776AB?logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-ML_Service-009688?logo=fastapi)
-![Scikit Learn](https://img.shields.io/badge/Scikit--learn-ML_Models-F7931E?logo=scikitlearn)
-![Vercel](https://img.shields.io/badge/Vercel-Frontend_Deployment-black?logo=vercel)
-![Render](https://img.shields.io/badge/Render-Backend_Deployment-46E3B7?logo=render)
+### AI-Powered Medicine Redistribution Platform
 
-> Reducing medicine wastage through intelligent inventory management,
-> predictive analytics and responsible redistribution coordination.
+<p align="center">
+  <strong>Less Wastage. Better Coordination. Smarter Healthcare.</strong>
+</p>
 
----
+<p align="center">
+  <img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
+  <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" />
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
+  <img src="https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" />
+</p>
 
-## 🌐 Live Demo
-
-| Service | URL |
-|---|---|
-| Live Website | [MediShare](https://medi-share-rho.vercel.app) |
-| Backend API | [Express API](https://medishare-backend-r3vv.onrender.com/) |
-| Machine Learning API | [FastAPI Service](https://medishare-ml.onrender.com/) |
-| ML API Documentation | [Swagger UI](https://medishare-ml.onrender.com/docs) |
-| GitHub Repository | [Source Code](https://github.com/joyjit345/MediShare) |
-
-> MediShare is a hackathon prototype using synthetic demonstration data.
-> Cloud services may experience cold-start delays.
+<p align="center">
+  <a href="https://medi-share-rho.vercel.app"><strong>Explore Live Demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://medishare-ml.onrender.com/docs"><strong>API Documentation</strong></a>
+</p>
 
 ---
 
-## 📖 About the Project
+## The Problem
 
-MediShare is an AI-powered, full-stack web application designed
-to address medicine wastage and improve coordination between
-medicine-donating organisations and healthcare NGOs.
-
-The platform provides a centralised system for managing surplus
-medicine inventory, monitoring expiry dates, forecasting demand,
-identifying potential wastage risks and generating intelligent
-redistribution recommendations.
-
-MediShare combines the MERN stack with Python-based machine
-learning models and a dedicated FastAPI microservice.
-
-The platform is intended for organisation-to-organisation
-coordination rather than direct medicine distribution to patients.
-
----
-
-## 🚨 Problem Statement
-
-Healthcare organisations may have surplus medicine inventory
+Healthcare organisations often accumulate surplus medicine inventory,
 while charitable healthcare organisations face resource shortages.
 
-Some major challenges include:
+Traditional inventory and redistribution systems lack predictive
+intelligence, real-time coordination and transparent tracking.
 
-- Unused and surplus medicine inventory.
-- Potential wastage caused by approaching expiry dates.
-- Limited coordination between donors and NGOs.
-- Lack of demand forecasting tools.
-- Inefficient inventory management.
-- Limited visibility into regional demand.
-- Lack of transparent redistribution workflows.
+This creates several challenges:
+
+- Avoidable medicine wastage.
+- Inefficient utilisation of available inventory.
+- Limited coordination between donors and healthcare NGOs.
+- Lack of demand forecasting and regional insights.
 - Difficulty tracking medicine requests and transfers.
 
-MediShare demonstrates how software engineering and machine
-learning can help address these challenges.
+## Our Solution
+
+**MediShare** is an AI-powered platform that connects medicine-donating
+organisations with healthcare NGOs through an intelligent, centralised
+redistribution coordination system.
+
+By integrating machine learning, inventory management, geospatial
+analytics and transparent administrative workflows, MediShare
+demonstrates a proactive approach to reducing wastage and improving
+healthcare resource utilisation.
+
+> Moving from reactive inventory management to predictive,
+> data-driven resource coordination.
 
 ---
 
-## 🎯 Project Objectives
+## Key Features
 
-- Reduce avoidable medicine inventory wastage.
-- Improve coordination between verified organisations.
-- Predict future regional medicine demand.
-- Identify inventory requiring administrative review.
-- Visualise regional demand and wastage patterns.
-- Generate inventory matching recommendations.
-- Maintain transparent request and transfer histories.
-- Provide secure role-based dashboards.
-- Support responsible, professionally reviewed redistribution.
-
----
-
-## ✨ Key Features
-
-### 🔐 Authentication and Authorization
-
-- User registration and login.
-- JWT-based authentication.
-- Password hashing using bcrypt.
-- Role-based access control.
-- Protected API endpoints.
-- Organisation verification workflow.
-- Administrator-controlled review.
-- Protected dashboard routes.
-
-### 💊 Medicine Inventory Management
-
-- Add medicine inventory records.
-- Manage existing inventory.
-- Track available quantities.
-- Monitor expiry dates.
-- Record batch and manufacturer information.
-- Maintain storage information.
-- Submit inventory for administrative review.
-- Track approval and rejection status.
-
-### 🤝 Medicine Request Management
-
-- Browse approved synthetic inventory.
-- Submit medicine requests.
-- Track request status.
-- View incoming requests.
-- Cancel eligible pending requests.
-- Administrative request review.
-- Inventory reservation during approved demo workflows.
-
-### 🚚 Transfer Management
-
-- Track reserved inventory.
-- Maintain transfer history.
-- Simulate transfer completion.
-- Support transfer cancellation.
-- Restore reserved stock when applicable.
-- Maintain workflow audit records.
-
-### 🤖 AI and Machine Learning
-
-- Medicine demand forecasting.
-- Wastage risk classification.
-- Regional hotspot clustering.
-- Intelligent inventory matching.
-- Interactive analytics dashboards.
-- Prediction visualisations.
-- Regional demand and stock comparison.
-- Wastage confidence gauge.
-- Smart matching charts.
-
-### 🗺️ Interactive Regional Hotspot Map
-
-- Interactive Leaflet map.
-- OpenStreetMap integration.
-- Regional demand markers.
-- Cluster-based marker colours.
-- Regional inventory information.
-- Synthetic wastage risk statistics.
-- Interactive tooltips and popups.
+| Feature | Description |
+|---|---|
+| Intelligent Demand Forecasting | Predict monthly regional medicine demand using Random Forest Regression. |
+| Wastage Risk Prediction | Identify synthetic inventory with potential wastage risk using a Decision Tree Classifier. |
+| Regional Hotspot Mapping | Visualise regional demand and inventory patterns through interactive geographical maps. |
+| Smart Medicine Matching | Generate inventory-to-request recommendations using quantity compatibility and FIFO. |
+| Role-Based Dashboards | Dedicated interfaces for medicine donors, NGOs and administrators. |
+| Inventory Management | Manage medicine stock, expiry dates, batch details and review status. |
+| Organisation Verification | Administrative verification and role-based access control. |
+| Transparent Workflows | Track requests, simulated transfers and administrative audit history. |
 
 ---
 
-## 👥 User Roles
+## What Makes MediShare Different?
 
-MediShare provides three role-specific dashboards.
+MediShare goes beyond conventional medicine inventory management
+by combining predictive intelligence with redistribution coordination.
 
-### 1. Medicine Donor
+| Conventional Approach | MediShare |
+|---|---|
+| Reactive inventory management | Predictive inventory analytics |
+| Manual demand estimation | ML-based demand forecasting |
+| Limited wastage visibility | Automated risk classification |
+| Manual inventory matching | Intelligent matching recommendations |
+| Static reports | Interactive analytics and geographical maps |
+| Fragmented coordination | Centralised role-based platform |
 
-Designed for pharmacies, hospitals and other authorised
-medicine-donating organisations.
-
-Features:
-
-- Organisation verification application.
-- Medicine inventory management.
-- Add surplus medicine records.
-- Monitor inventory review status.
-- View incoming medicine requests.
-- Track transfer history.
-- Access machine learning analytics.
-
-### 2. NGO / Healthcare Organisation
-
-Designed for charitable healthcare organisations.
-
-Features:
-
-- Organisation verification application.
-- Browse available synthetic medicine inventory.
-- Submit medicine requests.
-- Track request progress.
-- Cancel eligible pending requests.
-- View transfer history.
-- Access machine learning analytics.
-
-### 3. Administrator
-
-Designed for authorised platform administrators.
-
-Features:
-
-- Review organisation applications.
-- Approve or reject synthetic verification applications.
-- Review medicine inventory.
-- Review medicine requests.
-- Monitor transfer workflows.
-- Access smart matching recommendations.
-- View workflow audit logs.
-- Monitor platform analytics.
-
-> Administrative approval features are restricted synthetic
-> demonstration workflows. They do not constitute clinical,
-> pharmaceutical or regulatory approval.
+The platform brings together four intelligent modules within
+a single full-stack application.
 
 ---
 
-## 🧠 Machine Learning Models
+## Machine Learning
 
-MediShare integrates three trained machine learning models
-and one rule-based matching algorithm.
+MediShare integrates three machine learning models and one
+rule-based recommendation algorithm.
 
-| Module | Algorithm | Purpose |
+| Module | Algorithm | Objective |
 |---|---|---|
-| Demand Forecasting | Random Forest Regression | Predict monthly medicine demand |
-| Wastage Prediction | Decision Tree Classifier | Classify synthetic inventory wastage risk |
-| Regional Hotspots | K-Means Clustering | Group regions with similar inventory and demand patterns |
+| Demand Forecasting | Random Forest Regression | Estimate future medicine demand |
+| Wastage Prediction | Decision Tree Classifier | Identify potential inventory wastage risk |
+| Regional Hotspots | K-Means Clustering | Discover regional demand and stock patterns |
 | Smart Matching | Quantity Fit + FIFO | Rank compatible inventory-request pairs |
 
-### 1. Demand Forecasting
+The models are developed using **Scikit-learn** and deployed
+through an independent **FastAPI microservice**.
 
-**Algorithm:** Random Forest Regression
-
-The demand prediction model estimates monthly medicine demand
-using synthetic historical demand information.
-
-#### Input Features
-
-- Region.
-- Medicine category.
-- Month.
-- Previous month's demand.
-
-#### Output
-
-- Predicted monthly demand.
-
-#### Example
-
-```json
-{
-  "region": "Garia",
-  "medicine_category": "Analgesic",
-  "month": 12,
-  "previous_month_demand": 150
-}
-```
-
-An example result from local testing:
-
-```json
-{
-  "predicted_monthly_demand": 162
-}
-```
-
-### 2. Wastage Risk Prediction
-
-**Algorithm:** Decision Tree Classifier
-
-The model classifies synthetic inventory records according to
-potential wastage risk.
-
-#### Input Features
-
-- Stock quantity.
-- Days remaining before expiry.
-- Previous month's demand.
-
-#### Output
-
-- Predicted wastage risk category.
-- Model confidence.
-- Administrative review recommendation.
-
-#### Example
-
-```json
-{
-  "stock_quantity": 500,
-  "days_to_expiry": 30,
-  "previous_month_demand": 50
-}
-```
-
-Example prediction:
-
-```json
-{
-  "risk": "HIGH",
-  "confidence": 100
-}
-```
-
-Model confidence is not equivalent to model accuracy,
-clinical safety or a validated real-world probability.
-
-### 3. Regional Hotspot Analysis
-
-**Algorithm:** K-Means Clustering
-
-The clustering model groups synthetic regional records
-according to similarities in demand, stock and wastage patterns.
-
-The dashboard visualises six Kolkata regions:
-
-- Garia
-- Jadavpur
-- Behala
-- Dum Dum
-- Salt Lake
-- Tollygunge
-
-The visualisation includes:
-
-- Average medicine demand.
-- Average available stock.
-- Synthetic wastage risk rate.
-- Cluster membership.
-- Interactive geographical markers.
-
-Cluster identifiers are arbitrary labels and do not represent
-a ranking of regional risk.
-
-### 4. Intelligent Medicine Matching
-
-**Algorithm:** Quantity Fit + First In, First Out (FIFO)
-
-The matching module generates recommendations using pending
-synthetic requests and eligible demonstration inventory.
-
-The algorithm considers:
-
-- Pending request status.
-- Available inventory quantity.
-- Requested quantity.
-- Inventory expiry date.
-- Administrative review status.
-- Verified organisation status.
-- Donor and NGO roles.
-- Request creation time.
-
-The current database-backed implementation recommends full
-quantity matches and ranks valid recommendations using FIFO.
-
-Matching recommendations do not automatically reserve stock,
-approve requests or establish medicine eligibility.
+All models use synthetic demonstration data. Predictions
+and recommendations are advisory rather than clinical decisions.
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
     U[Donor / NGO / Administrator]
-    F[React + Vite Frontend]
+    F[React Frontend]
     B[Node.js + Express Backend]
-    DB[(MongoDB Atlas)]
-    ML[Python FastAPI ML Service]
-
-    RF[Random Forest Regression]
-    DT[Decision Tree Classifier]
-    KM[K-Means Clustering]
-    SM[Quantity Fit + FIFO]
+    D[(MongoDB Atlas)]
+    M[FastAPI ML Microservice]
 
     U --> F
-    F <-->|REST API / JWT| B
-    B <-->|Mongoose| DB
-    B <-->|HTTP / JSON| ML
+    F <-->|REST API + JWT| B
+    B <-->|Mongoose| D
+    B <-->|HTTP / JSON| M
 
-    ML --> RF
-    ML --> DT
-    ML --> KM
-    ML --> SM
+    M --> RF[Random Forest Regression]
+    M --> DT[Decision Tree Classifier]
+    M --> KM[K-Means Clustering]
+    M --> SM[Quantity Fit + FIFO]
+
+    style F fill:#0891b2,color:#fff
+    style B fill:#15803d,color:#fff
+    style D fill:#166534,color:#fff
+    style M fill:#0d9488,color:#fff
 ```
 
-### Architecture Overview
-
-| Layer | Responsibility |
-|---|---|
-| Presentation Layer | React dashboards and user interface |
-| API Layer | Express REST API and business logic |
-| Authentication Layer | JWT and role-based authorization |
-| Database Layer | MongoDB Atlas and Mongoose |
-| Intelligence Layer | FastAPI and machine learning models |
-| Visualisation Layer | Recharts, Leaflet and OpenStreetMap |
-| Deployment Layer | Vercel and Render |
+The modular architecture separates the user interface,
+business logic, database operations and machine learning
+services, supporting independent development and deployment.
 
 ---
 
-## 🔄 Application Workflow
+## How It Works
 
 ```mermaid
-flowchart TD
-    A[Organisation Registration]
-    B[Verification Application]
-    C[Administrative Review]
-    D[Verified Demo Organisation]
-    E[Donor Adds Medicine]
-    F[Inventory Review]
-    G[NGO Browses Inventory]
-    H[NGO Submits Request]
-    I[Matching Recommendation]
-    J[Administrative Request Review]
-    K[Inventory Reservation]
-    L[Simulated Transfer Completion]
-    M[Audit History]
+flowchart LR
+    A[Donor Adds Inventory]
+    B[Administrative Review]
+    C[NGO Submits Request]
+    D[Smart Matching]
+    E[Authorised Review]
+    F[Simulated Transfer]
 
-    A --> B
-    B --> C
-    C -->|Approved| D
-    D --> E
-    E --> F
-    F -->|Approved| G
-    G --> H
-    H --> I
-    I --> J
-    J -->|Approved| K
-    K --> L
-    L --> M
+    A --> B --> C --> D --> E --> F
 ```
 
-This diagram represents the intended synthetic demonstration
-workflow. Production deployment restricts approval operations.
+MediShare supports a structured synthetic demonstration workflow,
+from inventory submission to simulated transfer completion.
+
+Machine learning provides recommendations, while administrative
+decisions remain separate from the prediction system.
 
 ---
 
-## 🛠️ Technology Stack
+## Application Preview
 
-### Frontend
+<!--
+Add your actual application screenshots to assets/screenshots/
+and uncomment the following sections.
 
-| Technology | Purpose |
-|---|---|
-| React.js | User interface |
-| Vite | Development and build tooling |
-| Tailwind CSS | UI styling |
-| React Router | Client-side navigation |
-| Axios | HTTP API communication |
-| Lucide React | Icons |
-| Recharts | Data visualisation |
-| Leaflet | Interactive maps |
-| React Leaflet | React map integration |
-| OpenStreetMap | Map tiles |
+### Landing Page
 
-### Backend
+![Landing Page](assets/screenshots/homepage.png)
 
-| Technology | Purpose |
-|---|---|
-| Node.js | JavaScript runtime |
-| Express.js | REST API framework |
-| MongoDB Atlas | Cloud database |
-| Mongoose | Database modelling |
-| JSON Web Token | Authentication |
-| bcryptjs | Password hashing |
-| dotenv | Environment configuration |
-| CORS | Cross-origin request handling |
-| Nodemon | Development server |
+### Role-Based Dashboard
 
-### Machine Learning
+![Dashboard](assets/screenshots/dashboard.png)
 
-| Technology | Purpose |
-|---|---|
-| Python | Machine learning development |
-| Scikit-learn | Model training |
-| NumPy | Numerical computation |
-| Pandas | Data processing |
-| Joblib | Model persistence |
-| FastAPI | ML REST API |
-| Uvicorn | ASGI server |
-| Google Colab | Model development environment |
+### AI and ML Analytics
 
-### Deployment
+![ML Analytics](assets/screenshots/ml-analytics.png)
 
-| Platform | Service |
-|---|---|
-| GitHub | Source code management |
-| Vercel | Frontend hosting |
-| Render | Express backend hosting |
-| Render | FastAPI ML hosting |
-| MongoDB Atlas | Cloud database |
+### Regional Hotspot Map
+
+![Regional Hotspot Map](assets/screenshots/hotspot-map.png)
+-->
+
+Explore the application through the
+[Live Demo](https://medi-share-rho.vercel.app).
 
 ---
 
-## 📁 Project Structure
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite, Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Machine Learning | Python, Scikit-learn, NumPy, Pandas |
+| ML Microservice | FastAPI, Uvicorn |
+| Authentication | JWT, bcrypt |
+| Data Visualisation | Recharts, Leaflet, OpenStreetMap |
+| Deployment | Vercel, Render |
+| Version Control | Git, GitHub |
+
+---
+
+## Project Structure
 
 ```text
 MediShare/
-│
-├── backend/
-│   ├── controllers/
-│   │   ├── medicineController.js
-│   │   ├── requestController.js
-│   │   ├── verificationController.js
-│   │   └── workflowController.js
-│   │
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   ├── roleMiddleware.js
-│   │   └── verificationMiddleware.js
-│   │
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Medicine.js
-│   │   ├── MedicineRequest.js
-│   │   ├── Verification.js
-│   │   ├── Transfer.js
-│   │   ├── AuditLog.js
-│   │   └── WorkflowAudit.js
-│   │
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── medicineRoutes.js
-│   │   ├── requestRoutes.js
-│   │   ├── verificationRoutes.js
-│   │   ├── workflowRoutes.js
-│   │   └── mlRoutes.js
-│   │
-│   ├── scripts/
-│   │   ├── createAdmin.js
-│   │   ├── resetAdminPassword.js
-│   │   └── seedDemoData.js
-│   │
-│   ├── .env.example
-│   ├── package.json
-│   └── server.js
-│
-├── frontend/
+├── frontend/          # React application
 │   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── portal/
-│   │   │   ├── api.js
-│   │   │   ├── AuthContext.jsx
-│   │   │   ├── AuthPage.jsx
-│   │   │   ├── Brand.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── MLPage.jsx
-│   │   │   ├── HotspotMap.jsx
-│   │   │   ├── WastageGauge.jsx
-│   │   │   ├── RegionalRiskChart.jsx
-│   │   │   ├── MatchingChart.jsx
-│   │   │   ├── dashboard.css
-│   │   │   ├── ml.css
-│   │   │   ├── advanced-ml.css
-│   │   │   └── hotspot-map.css
-│   │   │
-│   │   ├── App.jsx
-│   │   ├── Home.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   │
-│   ├── .env.example
-│   ├── vercel.json
-│   ├── vite.config.js
-│   └── package.json
+│   └── src/
 │
-├── ml-service/
-│   ├── datasets/
-│   │   ├── medishare_dataset.csv
-│   │   └── regional_clusters.csv
-│   │
+├── backend/           # Express REST API
+│   ├── controllers/
+│   ├── middleware/
 │   ├── models/
-│   │   ├── demand_model.joblib
-│   │   ├── wastage_model.joblib
-│   │   └── hotspot_model.joblib
-│   │
-│   ├── .python-version
+│   ├── routes/
+│   └── scripts/
+│
+├── ml-service/        # Machine learning microservice
+│   ├── datasets/
+│   ├── models/
 │   ├── main.py
 │   └── requirements.txt
 │
@@ -576,350 +235,160 @@ MediShare/
 
 ---
 
-## 🗄️ Database Design
+## Getting Started
 
-MediShare uses seven main MongoDB models.
+### Prerequisites
 
-| Collection | Description |
-|---|---|
-| Users | User accounts and organisation information |
-| Medicines | Medicine inventory records |
-| MedicineRequests | Medicine request information |
-| Verifications | Organisation verification applications |
-| Transfers | Inventory reservation and transfer records |
-| AuditLogs | Organisation verification audit history |
-| WorkflowAudits | Medicine and transfer workflow history |
+- Node.js and npm
+- Python 3.13
+- MongoDB Atlas
+- Git
 
-### Entity Relationship Diagram
-
-```mermaid
-erDiagram
-    USER ||--o{ MEDICINE : donates
-    USER ||--o{ VERIFICATION : submits
-    USER ||--o{ MEDICINE_REQUEST : requests
-    MEDICINE ||--o{ MEDICINE_REQUEST : receives
-    MEDICINE_REQUEST ||--o| TRANSFER : generates
-    MEDICINE ||--o{ TRANSFER : contains
-    USER ||--o{ AUDIT_LOG : performs
-    VERIFICATION ||--o{ AUDIT_LOG : records
-    USER ||--o{ WORKFLOW_AUDIT : performs
-    MEDICINE ||--o{ WORKFLOW_AUDIT : tracks
-```
-
----
-
-## 📊 Synthetic Demonstration Dataset
-
-The project includes a dedicated synthetic database for
-hackathon demonstrations.
-
-| Record Type | Initial Seed Count |
-|---|---:|
-| Donor organisations | 5 |
-| NGO organisations | 5 |
-| Administrator | 1 |
-| Organisation verifications | 10 |
-| Medicine records | 30 |
-| Medicine requests | 15 |
-| Transfers | 8 |
-| Workflow audit records | 41 |
-| Verification audit records | 10 |
-| **Total seeded records** | **125** |
-
-The demonstration database is isolated from other application
-databases.
-
-Database name:
-
-```text
-medishare_hackathon_demo
-```
-
-All demonstration records are synthetic and are not intended
-to represent real patients, medicine stock or clinical outcomes.
-
----
-
-
-
-## 🌱 Seed Demonstration Data
-
-The project includes a synthetic database seeding script.
-
-Configure the required demo environment variables and use
-an empty, isolated demonstration database.
-
-From the backend directory:
+### Clone the Repository
 
 ```bash
-node scripts/seedDemoData.js
+git clone https://github.com/joyjit345/MediShare.git
+cd MediShare
 ```
 
-The script creates synthetic organisations, medicine inventory,
-requests, transfers and audit records.
-
-The script is designed to refuse seeding an already populated
-demonstration database.
-
-Do not run the seed script against real healthcare data.
-
-### Demonstration Accounts
-
-| Role | Email |
-|---|---|
-| Donor | donor1@medishare.example |
-| NGO | ngo1@medishare.example |
-| Administrator | admin@medishare.example |
-
-Passwords are configured privately during database seeding
-and are not included in this repository.
-
----
-
-
-## ☁️ Cloud Deployment
-
-### Deployment Architecture
-
-```mermaid
-flowchart TD
-    GH[GitHub Repository]
-    V[Vercel Frontend]
-    R[Render Express Backend]
-    P[Render FastAPI Service]
-    M[(MongoDB Atlas)]
-
-    GH --> V
-    GH --> R
-    GH --> P
-    V <-->|HTTPS REST API| R
-    R <-->|HTTP JSON| P
-    R <-->|Database Connection| M
-```
-
-### Frontend — Vercel
-
-| Configuration | Value |
-|---|---|
-| Root directory | frontend |
-| Framework | Vite |
-| Install command | npm ci |
-| Build command | npm run build |
-| Output directory | dist |
-
-Environment variable:
-
-```dotenv
-VITE_API_URL=https://medishare-backend-r3vv.onrender.com/api
-```
-
-### Backend — Render
-
-| Configuration | Value |
-|---|---|
-| Root directory | backend |
-| Runtime | Node |
-| Build command | npm ci |
-| Start command | npm start |
-
-Required production configuration includes:
-
-- NODE_ENV
-- MONGODB_URI
-- MONGODB_DATABASE
-- JWT_SECRET
-- JWT_EXPIRES_IN
-- MEDISHARE_ML_DEMO
-- MEDISHARE_DEMO_VERIFICATION
-- ML_SERVICE_URL
-
-ML service URL:
-
-```dotenv
-ML_SERVICE_URL=https://medishare-ml.onrender.com
-```
-
-Production approval workflows remain restricted.
-Do not enable unrestricted synthetic approval operations
-on a public deployment.
-
-### Machine Learning Service — Render
-
-| Configuration | Value |
-|---|---|
-| Root directory | ml-service |
-| Runtime | Python |
-| Python version | 3.13.5 |
-| Build command | pip install -r requirements.txt |
-
-Start command:
+### Backend
 
 ```bash
-uvicorn main:app --host 0.0.0.0 --port $PORT
+cd backend
+npm ci
 ```
 
----
+Create a `.env` file using `.env.example` and configure
+the required database, authentication and ML service variables.
 
-## 🔒 Security and Responsible Design
+Use an isolated synthetic database for demonstration workflows.
 
-The project incorporates:
+```bash
+npm run dev
+```
 
-- JWT authentication.
-- Password hashing.
-- Role-based authorization.
-- Protected API routes.
-- Organisation verification.
-- Request body validation.
-- Inventory quantity validation.
-- Expiry-date validation.
-- Ownership checks.
-- Administrator-only matching recommendations.
-- Environment-based secret management.
-- Workflow audit logging.
-- Isolated synthetic demonstration database.
+### Machine Learning Service
 
-The current implementation is a prototype and requires
-additional security testing, access restrictions, monitoring
-and regulatory review before real-world use.
+Open a separate terminal from the project root.
 
----
+```powershell
+cd ml-service
+py -3.13 -m venv .venv313
+.\.venv313\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --port 8000 --reload
+```
 
-## 🌍 Sustainable Development Goals
+### Frontend
 
-MediShare is conceptually aligned with the following
-United Nations Sustainable Development Goals:
+Open another terminal from the project root.
 
-| SDG | Potential Contribution |
+```bash
+cd frontend
+npm ci
+```
+
+Configure the frontend environment variables using `.env.example`.
+
+```bash
+npm run dev
+```
+
+### Local Services
+
+| Service | URL |
 |---|---|
-| SDG 3 — Good Health and Well-being | Support healthcare resource coordination |
-| SDG 10 — Reduced Inequalities | Improve visibility of resource availability |
-| SDG 12 — Responsible Consumption and Production | Reduce avoidable inventory wastage |
-| SDG 17 — Partnerships for the Goals | Encourage collaboration between organisations |
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:5000 |
+| ML Service | http://localhost:8000 |
+| API Documentation | http://localhost:8000/docs |
 
-These are intended project contributions rather than measured
+---
+
+## Deployment
+
+MediShare uses a distributed cloud deployment architecture.
+
+| Component | Platform | Access |
+|---|---|---|
+| Frontend | Vercel | [Live Application](https://medi-share-rho.vercel.app) |
+| Backend | Render | [REST API](https://medishare-backend-r3vv.onrender.com/) |
+| ML Service | Render | [Machine Learning API](https://medishare-ml.onrender.com/) |
+| Database | MongoDB Atlas | Cloud Database |
+
+The application components are deployed. Final cloud ML
+integration and complete hosted workflow verification are ongoing.
+
+---
+
+## Social Impact
+
+MediShare aims to contribute towards:
+
+- Reducing avoidable medicine inventory wastage.
+- Improving healthcare resource coordination.
+- Supporting charitable healthcare organisations.
+- Encouraging responsible inventory utilisation.
+- Enabling data-driven administrative decisions.
+
+### Sustainable Development Goals
+
+| SDG | Alignment |
+|---|---|
+| SDG 3 — Good Health and Well-being | Healthcare resource coordination |
+| SDG 10 — Reduced Inequalities | Improved visibility of resource availability |
+| SDG 12 — Responsible Consumption and Production | Reduction of avoidable wastage |
+| SDG 17 — Partnerships for the Goals | Collaboration between healthcare organisations |
+
+These represent intended contributions rather than measured
 real-world outcomes.
 
 ---
 
-## 💡 Innovation and Unique Selling Proposition
+## Future Roadmap
 
-Unlike a basic inventory management system, MediShare combines:
-
-- Medicine inventory management.
-- Organisation verification.
-- Role-based dashboards.
-- Predictive demand forecasting.
-- Wastage risk classification.
-- Regional hotspot visualisation.
-- Intelligent matching recommendations.
-- Transparent request and transfer tracking.
-- Administrative audit history.
-
-The combination of full-stack development, machine learning,
-geospatial visualisation and responsible workflow management
-creates an integrated demonstration platform.
+- [ ] Automated medicine expiry notifications.
+- [ ] Geographic distance-aware matching.
+- [ ] Barcode and QR code integration.
+- [ ] Advanced time-series demand forecasting.
+- [ ] Logistics and transportation coordination.
+- [ ] Mobile application.
+- [ ] Real-world model validation.
+- [ ] Enhanced security and regulatory compliance workflows.
 
 ---
 
-## 📈 Potential Impact
+## Responsible AI & Disclaimer
 
-MediShare aims to demonstrate how technology could:
+MediShare is an educational hackathon prototype developed
+using synthetic demonstration data.
 
-- Reduce avoidable medicine inventory wastage.
-- Improve inventory planning.
-- Support demand-aware redistribution coordination.
-- Improve visibility of surplus stock.
-- Strengthen collaboration between healthcare organisations.
-- Provide transparent administrative workflows.
-- Support data-driven resource management.
+Machine learning predictions and matching recommendations
+are advisory only. The platform does not prescribe medicines
+or establish medicine safety, quality or eligibility.
 
-Actual impact would require real-world validation and
-appropriate professional and regulatory oversight.
+Actual medicine redistribution requires authorised professional
+review and compliance with applicable laws and regulations.
 
 ---
 
-## 🔮 Future Enhancements
+## Developer
 
-- Real-world model validation with authorised datasets.
-- Improved demand forecasting using time-series models.
-- Automated inventory expiry notifications.
-- Email and SMS notifications.
-- Barcode and QR code scanning.
-- Geographic distance-aware matching.
-- Transportation and logistics coordination.
-- Multilingual user interface.
-- Mobile application.
-- Advanced explainable AI.
-- Enhanced analytics reports.
-- Stronger organisation identity verification.
-- Improved monitoring and security testing.
-- Automated testing and CI/CD pipelines.
-- Restricted hosted demonstration environments.
-- Professional and regulatory compliance workflows.
+**Joyjit Das**
+
+B.Tech — Computer Science and Engineering  
+Artificial Intelligence and Machine Learning
+
+Netaji Subhash Engineering College
+
+[GitHub Profile](https://github.com/joyjit345)
 
 ---
 
-
-
-## 📌 Project Status
-
-- [x] React frontend development
-- [x] Express backend development
-- [x] MongoDB database integration
-- [x] JWT authentication
-- [x] Role-based dashboards
-- [x] Organisation verification implementation
-- [x] Medicine inventory management
-- [x] Medicine request management
-- [x] Synthetic transfer workflow implementation
-- [x] Machine learning model development
-- [x] FastAPI integration
-- [x] Regional hotspot visualisation
-- [x] Synthetic database seeding
-- [x] GitHub repository setup
-- [x] Frontend deployment
-- [x] Backend deployment
-- [x] ML service deployment
-- [ ] Final cloud ML integration verification
-- [ ] Complete hosted workflow verification
-- [ ] Comprehensive automated testing
-- [ ] Production security and compliance review
-
----
-
-
-## 🙏 Acknowledgements
-
-- React and Vite communities.
-- Node.js and Express.js communities.
-- MongoDB Atlas.
-- Scikit-learn developers.
-- FastAPI developers.
-- OpenStreetMap contributors.
-- Leaflet and Recharts communities.
-- Google Colab.
-- Vercel and Render.
-
----
-
-## 📜 License
-
-No open-source license has been specified for this project.
-
-Please contact the repository owner regarding reuse,
-modification or redistribution.
-
----
-
-<div align="center">
-
-### 💊 MediShare
-
-**Less Wastage. Better Coordination. Smarter Healthcare.**
-
-Built with React, Node.js, MongoDB, Python and Machine Learning.
-
-⭐ If you find this project interesting, consider starring
-the repository when it becomes publicly available.
-
-</div>
+<p align="center">
+  <strong>MediShare</strong>
+  <br/>
+  Technology for a more responsible healthcare ecosystem.
+  <br/><br/>
+  If you find this project interesting, consider giving it a star.
+</p>

@@ -110,6 +110,16 @@ and recommendations are advisory rather than clinical decisions.
 
 ---
 
+## Screenshots
+
+<img width="1898" height="906" alt="image" src="https://github.com/user-attachments/assets/94b2c324-350f-4082-beab-c2732d97ee4b" /><img width="1896" height="906" alt="image" src="https://github.com/user-attachments/assets/2abc8400-d012-4caa-8426-c5cea010b87c" />
+<img width="1892" height="902" alt="image" src="https://github.com/user-attachments/assets/e3ae3498-75a0-4d12-a346-a99bdea49ebc" />
+
+
+
+
+
+
 ## System Architecture
 
 ```mermaid

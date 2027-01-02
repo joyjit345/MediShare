@@ -1,3 +1,4 @@
+
 // ==========================================
 // MEDISHARE WORKFLOW CONTROLLER
 // ==========================================
@@ -5,17 +6,19 @@
 const mongoose = require("mongoose");
 
 const User = require("../models/User");
-
 const Medicine = require("../models/Medicine");
+const MedicineRequest = require("../models/MedicineRequest");
+const Transfer = require("../models/Transfer");
+const WorkflowAudit = require("../models/WorkflowAudit");
 
-const MedicineRequest =
-    require("../models/MedicineRequest");
+// ==========================================
+// IMPORT DEMO CONFIGURATION
+// ==========================================
 
-const Transfer =
-    require("../models/Transfer");
-
-const WorkflowAudit =
-    require("../models/WorkflowAudit");
+const {
+    DEMO_DATABASE,
+    isLocalDemoEnabled
+} = require("../config/demoMode");
 
 // ==========================================
 // HELPER FUNCTIONS
@@ -24,24 +27,23 @@ const WorkflowAudit =
 class RequestError extends Error {
 
     constructor(status, message) {
-
         super(message);
-
         this.status = status;
-
     }
+
 }
+
+// ==========================================
+// ERROR HANDLING
+// ==========================================
 
 function handleError(res, error) {
 
     if (error instanceof RequestError) {
 
         return res.status(error.status).json({
-
             success: false,
-
             message: error.message
-
         });
 
     }
@@ -49,12 +51,8 @@ function handleError(res, error) {
     if (error.code === 11000) {
 
         return res.status(409).json({
-
             success: false,
-
-            message:
-                "This workflow record already exists."
-
+            message: "This workflow record already exists."
         });
 
     }
@@ -65,33 +63,27 @@ function handleError(res, error) {
     ) {
 
         return res.status(400).json({
-
             success: false,
-
             message: "Invalid workflow data."
-
         });
 
     }
 
     console.error(
-
         "Workflow controller error:",
-
         error.name
-
     );
 
     return res.status(500).json({
-
         success: false,
-
         message: "Internal server error."
-
     });
+
 }
 
-// Validate database ID
+// ==========================================
+// VALIDATE DATABASE ID
+// ==========================================
 
 function validateId(id) {
 
@@ -103,9 +95,12 @@ function validateId(id) {
         );
 
     }
+
 }
 
-// Today's UTC date
+// ==========================================
+// GET TODAY'S UTC DATE
+// ==========================================
 
 function getToday() {
 
@@ -114,13 +109,40 @@ function getToday() {
     today.setUTCHours(0, 0, 0, 0);
 
     return today;
+
 }
 
 // ==========================================
-// VALIDATE DEMO ADMINISTRATIVE DECISION
+// SYNTHETIC DEMO MODE VALIDATION
+// ==========================================
+
+function requireDemoMode() {
+
+    const correctDatabase =
+        mongoose.connection.readyState === 1 &&
+        mongoose.connection.name === DEMO_DATABASE;
+
+    if (
+        !isLocalDemoEnabled() ||
+        !correctDatabase
+    ) {
+
+        throw new RequestError(
+            403,
+            "Synthetic workflow decisions are disabled."
+        );
+
+    }
+
+}
+
+// ==========================================
+// VALIDATE ADMINISTRATIVE DECISION
 // ==========================================
 
 function validateDecision(req, reasonRequired) {
+
+    // Administrator authorization
 
     if (!req.user || req.user.role !== "admin") {
 
@@ -131,19 +153,16 @@ function validateDecision(req, reasonRequired) {
 
     }
 
+    // Validate record ID
+
     validateId(req.params.id);
 
-    if (
-        process.env.NODE_ENV !== "development" ||
-        process.env.MEDISHARE_DEMO_VERIFICATION !== "true"
-    ) {
+    // Validate simulation configuration
+    // and active database isolation
 
-        throw new RequestError(
-            403,
-            "Synthetic workflow decisions are disabled."
-        );
+    requireDemoMode();
 
-    }
+    // Validate request body
 
     if (
         !req.body ||
@@ -159,19 +178,13 @@ function validateDecision(req, reasonRequired) {
     }
 
     const allowedFields = reasonRequired
-
         ? ["demoAcknowledged", "reason"]
-
         : ["demoAcknowledged"];
 
     if (
-
         Object.keys(req.body).some(
-
             key => !allowedFields.includes(key)
-
         )
-
     ) {
 
         throw new RequestError(
@@ -181,6 +194,8 @@ function validateDecision(req, reasonRequired) {
 
     }
 
+    // Require explicit simulation acknowledgement
+
     if (req.body.demoAcknowledged !== true) {
 
         throw new RequestError(
@@ -189,6 +204,8 @@ function validateDecision(req, reasonRequired) {
         );
 
     }
+
+    // Validate rejection or cancellation reason
 
     if (reasonRequired) {
 
@@ -210,9 +227,12 @@ function validateDecision(req, reasonRequired) {
     }
 
     return null;
+
 }
 
-// Recheck administrator inside transaction
+// ==========================================
+// RECHECK ADMINISTRATOR INSIDE TRANSACTION
+// ==========================================
 
 async function getAdmin(req, session) {
 
@@ -236,9 +256,12 @@ async function getAdmin(req, session) {
     }
 
     return admin;
+
 }
 
-// Check verified organisation
+// ==========================================
+// CHECK VERIFIED ORGANISATION
+// ==========================================
 
 async function getVerifiedParty(
     userId,
@@ -268,9 +291,12 @@ async function getVerifiedParty(
     }
 
     return user;
+
 }
 
-// Create audit record inside transaction
+// ==========================================
+// CREATE TRANSACTIONAL AUDIT RECORD
+// ==========================================
 
 async function createAudit(data, session) {
 
@@ -287,6 +313,7 @@ async function createAudit(data, session) {
     });
 
     return audit._id;
+
 }
 
 // ==========================================
@@ -300,11 +327,8 @@ function reviewMedicine(decision) {
         try {
 
             const reason = validateDecision(
-
                 req,
-
                 decision === "Rejected"
-
             );
 
             const result =
@@ -312,8 +336,12 @@ function reviewMedicine(decision) {
 
                     async (session) => {
 
+                        // Recheck administrator
+
                         const admin =
                             await getAdmin(req, session);
+
+                        // Retrieve pending synthetic medicine
 
                         const medicine =
                             await Medicine.findOne({
@@ -322,8 +350,7 @@ function reviewMedicine(decision) {
 
                                 demoOnly: true,
 
-                                verificationStatus:
-                                    "Pending",
+                                verificationStatus: "Pending",
 
                                 withdrawnAt: null
 
@@ -337,6 +364,8 @@ function reviewMedicine(decision) {
                             );
 
                         }
+
+                        // Additional approval checks
 
                         if (decision === "Approved") {
 
@@ -369,6 +398,8 @@ function reviewMedicine(decision) {
 
                         }
 
+                        // Update medicine review status
+
                         medicine.verificationStatus =
                             decision;
 
@@ -384,6 +415,8 @@ function reviewMedicine(decision) {
                         await medicine.save({
                             session
                         });
+
+                        // Create audit log
 
                         const auditId =
                             await createAudit({
@@ -416,6 +449,7 @@ function reviewMedicine(decision) {
                         };
 
                     }
+
                 );
 
             return res.status(200).json({
@@ -434,11 +468,21 @@ function reviewMedicine(decision) {
             return handleError(res, error);
 
         }
+
     };
+
 }
+
+// ==========================================
+// APPROVE MEDICINE
+// ==========================================
 
 const approveMedicine =
     reviewMedicine("Approved");
+
+// ==========================================
+// REJECT MEDICINE
+// ==========================================
 
 const rejectMedicine =
     reviewMedicine("Rejected");
@@ -458,8 +502,12 @@ const approveRequest = async (req, res) => {
 
                 async (session) => {
 
+                    // Recheck administrator
+
                     const admin =
                         await getAdmin(req, session);
+
+                    // Retrieve pending synthetic request
 
                     const request =
                         await MedicineRequest.findOne({
@@ -497,6 +545,8 @@ const approveRequest = async (req, res) => {
                         session
                     );
 
+                    // Validate requested quantity
+
                     const quantity =
                         request.requestedQuantity;
 
@@ -512,9 +562,12 @@ const approveRequest = async (req, res) => {
 
                     }
 
-                    // Reserve inventory atomically.
-                    // The quantity condition prevents
-                    // allocating more stock than available.
+                    // ==================================
+                    // ATOMIC STOCK RESERVATION
+                    // ==================================
+
+                    // Prevent allocating more inventory
+                    // than the currently available stock.
 
                     const medicineBefore =
                         await Medicine.findOneAndUpdate(
@@ -527,8 +580,7 @@ const approveRequest = async (req, res) => {
 
                                 demoOnly: true,
 
-                                verificationStatus:
-                                    "Approved",
+                                verificationStatus: "Approved",
 
                                 reviewedBy: {
                                     $type: "objectId"
@@ -551,15 +603,19 @@ const approveRequest = async (req, res) => {
                             },
 
                             {
+
                                 $inc: {
                                     quantity: -quantity
                                 }
+
                             },
 
                             {
+
                                 new: false,
 
                                 session
+
                             }
 
                         );
@@ -579,9 +635,12 @@ const approveRequest = async (req, res) => {
                     const newQuantity =
                         previousQuantity - quantity;
 
-                    // Approve request
+                    // ==================================
+                    // APPROVE MEDICINE REQUEST
+                    // ==================================
 
-                    request.status = "Approved";
+                    request.status =
+                        "Approved";
 
                     request.reviewedBy =
                         admin._id;
@@ -596,34 +655,43 @@ const approveRequest = async (req, res) => {
                         session
                     });
 
-                    // Create simulated transfer
+                    // ==================================
+                    // CREATE SIMULATED TRANSFER
+                    // ==================================
 
                     const transfer = new Transfer({
 
-                        requestId: request._id,
+                        requestId:
+                            request._id,
 
-                        medicineId: request.medicineId,
+                        medicineId:
+                            request.medicineId,
 
                         medicineName:
                             request.medicineName,
 
-                        donorId: request.donorId,
+                        donorId:
+                            request.donorId,
 
                         donorOrganization:
                             request.donorOrganization,
 
-                        ngoId: request.ngoId,
+                        ngoId:
+                            request.ngoId,
 
                         ngoOrganization:
                             request.ngoOrganization,
 
                         quantity,
 
-                        status: "Reserved",
+                        status:
+                            "Reserved",
 
-                        approvedBy: admin._id,
+                        approvedBy:
+                            admin._id,
 
-                        demoOnly: true
+                        demoOnly:
+                            true
 
                     });
 
@@ -631,7 +699,9 @@ const approveRequest = async (req, res) => {
                         session
                     });
 
-                    // Save audit record
+                    // ==================================
+                    // CREATE AUDIT RECORD
+                    // ==================================
 
                     const auditId =
                         await createAudit({
@@ -671,6 +741,7 @@ const approveRequest = async (req, res) => {
                     };
 
                 }
+
             );
 
         return res.status(200).json({
@@ -689,6 +760,7 @@ const approveRequest = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -707,8 +779,12 @@ const rejectRequest = async (req, res) => {
 
                 async (session) => {
 
+                    // Recheck administrator
+
                     const admin =
                         await getAdmin(req, session);
+
+                    // Find pending synthetic request
 
                     const request =
                         await MedicineRequest.findOne({
@@ -730,7 +806,10 @@ const rejectRequest = async (req, res) => {
 
                     }
 
-                    request.status = "Rejected";
+                    // Update request status
+
+                    request.status =
+                        "Rejected";
 
                     request.reviewedBy =
                         admin._id;
@@ -744,6 +823,8 @@ const rejectRequest = async (req, res) => {
                     await request.save({
                         session
                     });
+
+                    // Create rejection audit log
 
                     const auditId =
                         await createAudit({
@@ -775,6 +856,7 @@ const rejectRequest = async (req, res) => {
                     };
 
                 }
+
             );
 
         return res.status(200).json({
@@ -793,6 +875,7 @@ const rejectRequest = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -810,8 +893,12 @@ const completeTransfer = async (req, res) => {
 
                 async (session) => {
 
+                    // Recheck administrator
+
                     const admin =
                         await getAdmin(req, session);
+
+                    // Find reserved synthetic transfer
 
                     const transfer =
                         await Transfer.findOne({
@@ -833,7 +920,9 @@ const completeTransfer = async (req, res) => {
 
                     }
 
-                    // Recheck both organisations
+                    // ==================================
+                    // RECHECK BOTH ORGANISATIONS
+                    // ==================================
 
                     await getVerifiedParty(
                         transfer.donorId,
@@ -847,7 +936,9 @@ const completeTransfer = async (req, res) => {
                         session
                     );
 
-                    // Recheck medicine eligibility
+                    // ==================================
+                    // RECHECK SYNTHETIC MEDICINE
+                    // ==================================
 
                     const medicine =
                         await Medicine.findOne({
@@ -877,7 +968,9 @@ const completeTransfer = async (req, res) => {
 
                     }
 
-                    // Find associated approved request
+                    // ==================================
+                    // FIND ASSOCIATED APPROVED REQUEST
+                    // ==================================
 
                     const request =
                         await MedicineRequest.findOne({
@@ -910,27 +1003,44 @@ const completeTransfer = async (req, res) => {
 
                     const now = new Date();
 
-                    transfer.status = "Completed";
+                    // ==================================
+                    // COMPLETE TRANSFER
+                    // ==================================
+
+                    transfer.status =
+                        "Completed";
 
                     transfer.completedBy =
                         admin._id;
 
-                    transfer.completedAt = now;
+                    transfer.completedAt =
+                        now;
 
                     await transfer.save({
                         session
                     });
 
-                    request.status = "Completed";
+                    // ==================================
+                    // COMPLETE ASSOCIATED REQUEST
+                    // ==================================
 
-                    request.completedAt = now;
+                    request.status =
+                        "Completed";
+
+                    request.completedAt =
+                        now;
 
                     await request.save({
                         session
                     });
 
-                    // Do not reduce stock again.
-                    // It was already reserved.
+                    // Inventory was already reserved
+                    // during request approval.
+                    // Do not deduct stock again.
+
+                    // ==================================
+                    // CREATE COMPLETION AUDIT
+                    // ==================================
 
                     const auditId =
                         await createAudit({
@@ -964,6 +1074,7 @@ const completeTransfer = async (req, res) => {
                     };
 
                 }
+
             );
 
         return res.status(200).json({
@@ -982,6 +1093,7 @@ const completeTransfer = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -1000,8 +1112,12 @@ const cancelTransfer = async (req, res) => {
 
                 async (session) => {
 
+                    // Recheck administrator
+
                     const admin =
                         await getAdmin(req, session);
+
+                    // Find cancellable synthetic transfer
 
                     const transfer =
                         await Transfer.findOne({
@@ -1022,6 +1138,10 @@ const cancelTransfer = async (req, res) => {
                         );
 
                     }
+
+                    // ==================================
+                    // FIND ASSOCIATED REQUEST
+                    // ==================================
 
                     const request =
                         await MedicineRequest.findOne({
@@ -1052,6 +1172,10 @@ const cancelTransfer = async (req, res) => {
 
                     }
 
+                    // ==================================
+                    // VALIDATE RESERVED QUANTITY
+                    // ==================================
+
                     if (
                         !Number.isSafeInteger(
                             transfer.quantity
@@ -1066,13 +1190,15 @@ const cancelTransfer = async (req, res) => {
 
                     }
 
-                    // Restore the previously reserved
-                    // quantity to the inventory record.
+                    // ==================================
+                    // ATOMIC STOCK RESTORATION
+                    // ==================================
 
                     const medicineBefore =
                         await Medicine.findOneAndUpdate(
 
                             {
+
                                 _id: transfer.medicineId,
 
                                 donorId: transfer.donorId,
@@ -1080,24 +1206,31 @@ const cancelTransfer = async (req, res) => {
                                 demoOnly: true,
 
                                 quantity: {
+
                                     $gte: 0,
 
                                     $lte:
                                         Number.MAX_SAFE_INTEGER -
                                         transfer.quantity
+
                                 }
+
                             },
 
                             {
+
                                 $inc: {
                                     quantity: transfer.quantity
                                 }
+
                             },
 
                             {
+
                                 new: false,
 
                                 session
+
                             }
 
                         );
@@ -1113,12 +1246,18 @@ const cancelTransfer = async (req, res) => {
 
                     const now = new Date();
 
-                    transfer.status = "Cancelled";
+                    // ==================================
+                    // CANCEL TRANSFER
+                    // ==================================
+
+                    transfer.status =
+                        "Cancelled";
 
                     transfer.cancelledBy =
                         admin._id;
 
-                    transfer.cancelledAt = now;
+                    transfer.cancelledAt =
+                        now;
 
                     transfer.cancellationReason =
                         reason;
@@ -1127,9 +1266,15 @@ const cancelTransfer = async (req, res) => {
                         session
                     });
 
-                    request.status = "Cancelled";
+                    // ==================================
+                    // CANCEL ASSOCIATED REQUEST
+                    // ==================================
 
-                    request.cancelledAt = now;
+                    request.status =
+                        "Cancelled";
+
+                    request.cancelledAt =
+                        now;
 
                     request.cancellationReason =
                         reason;
@@ -1138,9 +1283,15 @@ const cancelTransfer = async (req, res) => {
                         session
                     });
 
+                    // Calculate restored inventory
+
                     const restoredQuantity =
                         medicineBefore.quantity +
                         transfer.quantity;
+
+                    // ==================================
+                    // CREATE CANCELLATION AUDIT
+                    // ==================================
 
                     const auditId =
                         await createAudit({
@@ -1184,6 +1335,7 @@ const cancelTransfer = async (req, res) => {
                     };
 
                 }
+
             );
 
         return res.status(200).json({
@@ -1202,6 +1354,7 @@ const cancelTransfer = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -1209,6 +1362,8 @@ const cancelTransfer = async (req, res) => {
 // ==========================================
 
 function getPagination(query) {
+
+    // Validate permitted query parameters
 
     if (
         Object.keys(query).some(
@@ -1229,6 +1384,8 @@ function getPagination(query) {
     const limitValue =
         query.limit ?? "10";
 
+    // Validate pagination input
+
     if (
         typeof pageValue !== "string" ||
         typeof limitValue !== "string" ||
@@ -1238,7 +1395,7 @@ function getPagination(query) {
 
         throw new RequestError(
             400,
-            "Invalid pagination values."
+            "Page and limit must be positive integers."
         );
 
     }
@@ -1246,6 +1403,8 @@ function getPagination(query) {
     const page = Number(pageValue);
 
     const limit = Number(limitValue);
+
+    // Enforce pagination limits
 
     if (
         !Number.isSafeInteger(page) ||
@@ -1270,6 +1429,7 @@ function getPagination(query) {
         skip: (page - 1) * limit
 
     };
+
 }
 
 // ==========================================
@@ -1281,16 +1441,28 @@ const getTransfers = async (req, res) => {
     try {
 
         const filter = {
+
             demoOnly: true
+
         };
+
+        // ==================================
+        // ROLE-BASED OWNERSHIP FILTER
+        // ==================================
 
         if (req.user.role === "donor") {
 
-            filter.donorId = req.user.id;
+            // Donor can see only own transfers.
+
+            filter.donorId =
+                req.user.id;
 
         } else if (req.user.role === "ngo") {
 
-            filter.ngoId = req.user.id;
+            // NGO can see only own transfers.
+
+            filter.ngoId =
+                req.user.id;
 
         } else if (req.user.role !== "admin") {
 
@@ -1301,11 +1473,18 @@ const getTransfers = async (req, res) => {
 
         }
 
+        // Administrator can see all
+        // synthetic transfer records.
+
         const {
             page,
             limit,
             skip
         } = getPagination(req.query);
+
+        // ==================================
+        // RETRIEVE PAGINATED TRANSFERS
+        // ==================================
 
         const [
 
@@ -1316,16 +1495,22 @@ const getTransfers = async (req, res) => {
         ] = await Promise.all([
 
             Transfer.find(filter)
+
                 .sort({
                     createdAt: -1,
                     _id: -1
                 })
+
                 .skip(skip)
+
                 .limit(limit)
+
                 .maxTimeMS(5000)
+
                 .lean(),
 
             Transfer.countDocuments(filter)
+
                 .maxTimeMS(5000)
 
         ]);
@@ -1358,6 +1543,7 @@ const getTransfers = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -1367,6 +1553,10 @@ const getTransfers = async (req, res) => {
 const getWorkflowAudits = async (req, res) => {
 
     try {
+
+        // ==================================
+        // ADMINISTRATOR AUTHORIZATION
+        // ==================================
 
         if (req.user.role !== "admin") {
 
@@ -1383,6 +1573,10 @@ const getWorkflowAudits = async (req, res) => {
             skip
         } = getPagination(req.query);
 
+        // ==================================
+        // RETRIEVE SYNTHETIC AUDIT RECORDS
+        // ==================================
+
         const [
 
             auditLogs,
@@ -1392,19 +1586,28 @@ const getWorkflowAudits = async (req, res) => {
         ] = await Promise.all([
 
             WorkflowAudit.find({
+
                 demoOnly: true
+
             })
+
                 .sort({
                     createdAt: -1,
                     _id: -1
                 })
+
                 .skip(skip)
+
                 .limit(limit)
+
                 .maxTimeMS(5000)
+
                 .lean(),
 
             WorkflowAudit.countDocuments({
+
                 demoOnly: true
+
             }).maxTimeMS(5000)
 
         ]);
@@ -1435,10 +1638,11 @@ const getWorkflowAudits = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
-// EXPORT FUNCTIONS
+// EXPORT ALL WORKFLOW CONTROLLER FUNCTIONS
 // ==========================================
 
 module.exports = {

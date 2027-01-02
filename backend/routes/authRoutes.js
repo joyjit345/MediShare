@@ -4,8 +4,22 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-// Import authentication middleware
-const { protect } = require("../middleware/authMiddleware");
+// ==========================================
+// IMPORT AUTHENTICATION MIDDLEWARE
+// ==========================================
+
+const {
+    protect
+} = require("../middleware/authMiddleware");
+
+// ==========================================
+// IMPORT RATE LIMIT MIDDLEWARE
+// ==========================================
+
+const {
+    loginLimiter,
+    registerLimiter
+} = require("../middleware/rateLimitMiddleware");
 
 const router = express.Router();
 
@@ -14,8 +28,10 @@ const router = express.Router();
 // POST /api/auth/register
 // ==========================================
 
-router.post("/register", async (req, res) => {
+router.post("/register", registerLimiter, async (req, res) => {
+
     try {
+
         if (
             !req.body ||
             typeof req.body !== "object" ||
@@ -44,6 +60,7 @@ router.post("/register", async (req, res) => {
         ];
 
         // Validate required fields
+
         if (
             fields.some(
                 field =>
@@ -58,9 +75,12 @@ router.post("/register", async (req, res) => {
         }
 
         // Normalize email
-        const normalizedEmail = email.trim().toLowerCase();
 
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const normalizedEmail =
+            email.trim().toLowerCase();
+
+        const emailRegex =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailRegex.test(normalizedEmail)) {
             return res.status(400).json({
@@ -70,6 +90,7 @@ router.post("/register", async (req, res) => {
         }
 
         // Validate password length
+
         if (
             password.length < 8 ||
             Buffer.byteLength(password, "utf8") > 72
@@ -81,6 +102,7 @@ router.post("/register", async (req, res) => {
         }
 
         // Prevent public admin registration
+
         if (!["donor", "ngo"].includes(role)) {
             return res.status(400).json({
                 success: false,
@@ -89,6 +111,7 @@ router.post("/register", async (req, res) => {
         }
 
         // Prevent unauthorized account verification
+
         if (
             req.body.isVerified !== undefined &&
             req.body.isVerified !== false
@@ -100,6 +123,7 @@ router.post("/register", async (req, res) => {
         }
 
         // Check whether email already exists
+
         const existingUser = await User.findOne({
             email: normalizedEmail
         });
@@ -112,6 +136,7 @@ router.post("/register", async (req, res) => {
         }
 
         // Hash password
+
         const salt = await bcrypt.genSalt(12);
 
         const hashedPassword = await bcrypt.hash(
@@ -120,6 +145,7 @@ router.post("/register", async (req, res) => {
         );
 
         // Create new user
+
         const user = new User({
             name: name.trim(),
             email: normalizedEmail,
@@ -132,6 +158,7 @@ router.post("/register", async (req, res) => {
         const savedUser = await user.save();
 
         // Return safe user information
+
         return res.status(201).json({
             success: true,
             message: "User registered successfully!",
@@ -148,12 +175,16 @@ router.post("/register", async (req, res) => {
 
     } catch (error) {
 
+        // Handle duplicate email registration
+
         if (error.code === 11000) {
             return res.status(409).json({
                 success: false,
                 message: "Email is already registered."
             });
         }
+
+        // Handle database validation errors
 
         if (error.name === "ValidationError") {
             return res.status(400).json({
@@ -171,7 +202,9 @@ router.post("/register", async (req, res) => {
             success: false,
             message: "Internal server error."
         });
+
     }
+
 });
 
 // ==========================================
@@ -179,8 +212,10 @@ router.post("/register", async (req, res) => {
 // POST /api/auth/login
 // ==========================================
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
+
     try {
+
         if (
             !req.body ||
             typeof req.body !== "object" ||
@@ -192,9 +227,13 @@ router.post("/login", async (req, res) => {
             });
         }
 
-        const { email, password } = req.body;
+        const {
+            email,
+            password
+        } = req.body;
 
         // Validate required credentials
+
         if (
             typeof email !== "string" ||
             typeof password !== "string" ||
@@ -207,16 +246,24 @@ router.post("/login", async (req, res) => {
             });
         }
 
-        if (Buffer.byteLength(password, "utf8") > 72) {
+        // Validate password length
+
+        if (
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid password length."
             });
         }
 
-        const normalizedEmail = email.trim().toLowerCase();
+        // Normalize email
 
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const normalizedEmail =
+            email.trim().toLowerCase();
+
+        const emailRegex =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailRegex.test(normalizedEmail)) {
             return res.status(400).json({
@@ -226,6 +273,7 @@ router.post("/login", async (req, res) => {
         }
 
         // Find user and retrieve password hash
+
         const user = await User.findOne({
             email: normalizedEmail
         }).select("+password");
@@ -238,6 +286,7 @@ router.post("/login", async (req, res) => {
         }
 
         // Compare submitted password with stored hash
+
         const isPasswordCorrect = await bcrypt.compare(
             password,
             user.password
@@ -251,21 +300,27 @@ router.post("/login", async (req, res) => {
         }
 
         // Validate JWT configuration
+
         if (
             !/^[a-f0-9]{128}$/i.test(
                 process.env.JWT_SECRET || ""
             ) ||
             process.env.JWT_EXPIRES_IN !== "1h"
         ) {
-            console.error("Invalid JWT configuration.");
+
+            console.error(
+                "Invalid JWT configuration."
+            );
 
             return res.status(500).json({
                 success: false,
                 message: "Internal server error."
             });
+
         }
 
         // Generate JWT
+
         const token = jwt.sign(
             {
                 userId: user._id.toString()
@@ -280,6 +335,7 @@ router.post("/login", async (req, res) => {
         );
 
         // Return token and safe user information
+
         return res.status(200).json({
             success: true,
             message: "Login successful!",
@@ -307,7 +363,9 @@ router.post("/login", async (req, res) => {
             success: false,
             message: "Internal server error."
         });
+
     }
+
 });
 
 // ==========================================
@@ -325,5 +383,9 @@ router.get("/me", protect, (req, res) => {
     });
 
 });
+
+// ==========================================
+// EXPORT ROUTER
+// ==========================================
 
 module.exports = router;

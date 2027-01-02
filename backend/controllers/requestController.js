@@ -1,15 +1,22 @@
+
 // ==========================================
 // MEDISHARE MEDICINE REQUEST CONTROLLER
 // ==========================================
 
 const mongoose = require("mongoose");
 
-const MedicineRequest =
-    require("../models/MedicineRequest");
-
+const MedicineRequest = require("../models/MedicineRequest");
 const Medicine = require("../models/Medicine");
-
 const User = require("../models/User");
+
+// ==========================================
+// IMPORT DEMO CONFIGURATION
+// ==========================================
+
+const {
+    DEMO_DATABASE,
+    isLocalDemoEnabled
+} = require("../config/demoMode");
 
 // ==========================================
 // HELPER FUNCTIONS
@@ -18,23 +25,24 @@ const User = require("../models/User");
 class RequestError extends Error {
 
     constructor(status, message) {
-
         super(message);
-
         this.status = status;
     }
+
 }
 
 function sendError(res, status, message) {
 
     return res.status(status).json({
-
         success: false,
-
         message
-
     });
+
 }
+
+// ==========================================
+// ERROR HANDLING
+// ==========================================
 
 function handleError(res, error) {
 
@@ -72,11 +80,8 @@ function handleError(res, error) {
     }
 
     console.error(
-
         "Medicine request controller error:",
-
         error.name
-
     );
 
     return sendError(
@@ -84,6 +89,7 @@ function handleError(res, error) {
         500,
         "Internal server error."
     );
+
 }
 
 // ==========================================
@@ -100,6 +106,7 @@ function validateId(id, message) {
         );
 
     }
+
 }
 
 // ==========================================
@@ -123,9 +130,7 @@ function validateBody(body, allowedFields) {
 
     const invalidFields =
         Object.keys(body).filter(
-
             field => !allowedFields.includes(field)
-
         );
 
     if (invalidFields.length > 0) {
@@ -136,17 +141,27 @@ function validateBody(body, allowedFields) {
         );
 
     }
+
 }
 
 // ==========================================
-// DEVELOPMENT DEMO MODE
+// SYNTHETIC DEMO MODE VALIDATION
 // ==========================================
 
 function requireDemoMode() {
 
+    // Verify active connection to the isolated
+    // synthetic demonstration database.
+
+    const correctDatabase =
+        mongoose.connection.readyState === 1 &&
+        mongoose.connection.name === DEMO_DATABASE;
+
+    // Preserve local simulation restrictions.
+
     if (
-        process.env.NODE_ENV !== "development" ||
-        process.env.MEDISHARE_DEMO_VERIFICATION !== "true"
+        !isLocalDemoEnabled() ||
+        !correctDatabase
     ) {
 
         throw new RequestError(
@@ -155,6 +170,7 @@ function requireDemoMode() {
         );
 
     }
+
 }
 
 // ==========================================
@@ -206,6 +222,7 @@ async function getVerifiedNgo(req) {
     }
 
     return user;
+
 }
 
 // ==========================================
@@ -219,6 +236,7 @@ function getToday() {
     today.setUTCHours(0, 0, 0, 0);
 
     return today;
+
 }
 
 // ==========================================
@@ -235,9 +253,7 @@ function getPagination(query) {
 
     if (
         Object.keys(query).some(
-
             key => !allowedFields.includes(key)
-
         )
     ) {
 
@@ -287,17 +303,11 @@ function getPagination(query) {
     }
 
     const validStatuses = [
-
         "Pending",
-
         "Approved",
-
         "Rejected",
-
         "Cancelled",
-
         "Completed"
-
     ];
 
     const status = query.status;
@@ -318,16 +328,12 @@ function getPagination(query) {
     }
 
     return {
-
         page,
-
         limit,
-
         skip: (page - 1) * limit,
-
         status
-
     };
+
 }
 
 // ==========================================
@@ -340,15 +346,10 @@ async function getRequestList(
 ) {
 
     const {
-
         page,
-
         limit,
-
         skip,
-
         status
-
     } = getPagination(query);
 
     const filter = {
@@ -362,11 +363,8 @@ async function getRequestList(
     }
 
     const [
-
         requests,
-
         totalRequests
-
     ] = await Promise.all([
 
         MedicineRequest.find(filter)
@@ -412,6 +410,7 @@ async function getRequestList(
         }
 
     };
+
 }
 
 // ==========================================
@@ -423,43 +422,47 @@ const createRequest = async (req, res) => {
 
     try {
 
+        // ==================================
+        // VALIDATE SYNTHETIC DEMO MODE
+        // ==================================
+
         requireDemoMode();
 
-        // Check NGO account
+        // ==================================
+        // CHECK VERIFIED NGO ACCOUNT
+        // ==================================
 
         const ngo =
             await getVerifiedNgo(req);
 
-        // Validate permitted fields
+        // ==================================
+        // VALIDATE PERMITTED REQUEST FIELDS
+        // ==================================
 
         validateBody(req.body, [
-
             "medicineId",
-
             "requestedQuantity",
-
             "purpose"
-
         ]);
 
         const {
-
             medicineId,
-
             requestedQuantity,
-
             purpose
-
         } = req.body;
 
-        // Validate medicine ID
+        // ==================================
+        // VALIDATE MEDICINE ID
+        // ==================================
 
         validateId(
             medicineId,
             "Invalid medicine ID."
         );
 
-        // Validate requested quantity
+        // ==================================
+        // VALIDATE REQUESTED QUANTITY
+        // ==================================
 
         if (
             !Number.isSafeInteger(
@@ -476,7 +479,9 @@ const createRequest = async (req, res) => {
 
         }
 
-        // Validate purpose
+        // ==================================
+        // VALIDATE REQUEST PURPOSE
+        // ==================================
 
         if (
             typeof purpose !== "string" ||
@@ -492,11 +497,15 @@ const createRequest = async (req, res) => {
 
         }
 
-        // Find eligible demo inventory
+        // ==================================
+        // FIND APPROVED SYNTHETIC INVENTORY
+        // ==================================
 
         const medicine = await Medicine.findOne({
 
             _id: medicineId,
+
+            demoOnly: true,
 
             verificationStatus: "Approved",
 
@@ -518,7 +527,9 @@ const createRequest = async (req, res) => {
 
         }
 
-        // Check available quantity
+        // ==================================
+        // CHECK AVAILABLE STOCK
+        // ==================================
 
         if (
             medicine.quantity <
@@ -533,7 +544,9 @@ const createRequest = async (req, res) => {
 
         }
 
-        // Ensure medicine has a donor owner
+        // ==================================
+        // VALIDATE MEDICINE OWNERSHIP
+        // ==================================
 
         if (
             !mongoose.isObjectIdOrHexString(
@@ -549,7 +562,9 @@ const createRequest = async (req, res) => {
 
         }
 
-        // Check donor's current verification
+        // ==================================
+        // CHECK DONOR VERIFICATION
+        // ==================================
 
         const donor = await User.findOne({
 
@@ -560,7 +575,9 @@ const createRequest = async (req, res) => {
             isVerified: true
 
         })
+
             .select("_id organizationName")
+
             .lean();
 
         if (!donor) {
@@ -573,7 +590,9 @@ const createRequest = async (req, res) => {
 
         }
 
-        // Prevent duplicate requests
+        // ==================================
+        // PREVENT DUPLICATE PENDING REQUESTS
+        // ==================================
 
         const existingRequest =
             await MedicineRequest.findOne({
@@ -596,37 +615,53 @@ const createRequest = async (req, res) => {
 
         }
 
-        // Create medicine request
+        // ==================================
+        // CREATE SYNTHETIC MEDICINE REQUEST
+        // ==================================
 
         const request = new MedicineRequest({
 
-            medicineId: medicine._id,
+            medicineId:
+                medicine._id,
 
             medicineName:
                 medicine.medicineName,
 
-            donorId: donor._id,
+            donorId:
+                donor._id,
 
             donorOrganization:
                 donor.organizationName,
 
-            ngoId: ngo._id,
+            ngoId:
+                ngo._id,
 
             ngoOrganization:
                 ngo.organizationName,
 
             requestedQuantity,
 
-            purpose: purpose.trim(),
+            purpose:
+                purpose.trim(),
 
-            status: "Pending",
+            status:
+                "Pending",
 
-            demoOnly: true
+            demoOnly:
+                true
 
         });
 
+        // ==================================
+        // SAVE REQUEST
+        // ==================================
+
         const savedRequest =
             await request.save();
+
+        // ==================================
+        // RETURN SUCCESS RESPONSE
+        // ==================================
 
         return res.status(201).json({
 
@@ -635,9 +670,11 @@ const createRequest = async (req, res) => {
             message:
                 "Medicine request submitted successfully!",
 
-            request: savedRequest,
+            request:
+                savedRequest,
 
-            stockReserved: false
+            stockReserved:
+                false
 
         });
 
@@ -646,6 +683,7 @@ const createRequest = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -656,6 +694,9 @@ const createRequest = async (req, res) => {
 const getMyRequests = async (req, res) => {
 
     try {
+
+        // Only retrieve requests belonging
+        // to the authenticated NGO.
 
         const result =
             await getRequestList(
@@ -675,6 +716,7 @@ const getMyRequests = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -682,32 +724,33 @@ const getMyRequests = async (req, res) => {
 // GET /api/requests/incoming
 // ==========================================
 
-const getIncomingRequests =
-    async (req, res) => {
+const getIncomingRequests = async (req, res) => {
 
-        try {
+    try {
 
-            const result =
-                await getRequestList(
+        // Only retrieve requests associated
+        // with the authenticated donor.
 
-                    {
-                        donorId: req.user.id
-                    },
+        const result =
+            await getRequestList(
 
-                    req.query
+                {
+                    donorId: req.user.id
+                },
 
-                );
+                req.query
 
-            return res.status(200).json(
-                result
             );
 
-        } catch (error) {
+        return res.status(200).json(result);
 
-            return handleError(res, error);
+    } catch (error) {
 
-        }
-    };
+        return handleError(res, error);
+
+    }
+
+};
 
 // ==========================================
 // 4. GET ALL REQUESTS — ADMIN
@@ -717,6 +760,9 @@ const getIncomingRequests =
 const getAllRequests = async (req, res) => {
 
     try {
+
+        // Administrator authorization
+        // is enforced by requestRoutes.js.
 
         const result =
             await getRequestList(
@@ -731,6 +777,7 @@ const getAllRequests = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -742,27 +789,33 @@ const getRequestById = async (req, res) => {
 
     try {
 
+        // ==================================
+        // VALIDATE REQUEST ID
+        // ==================================
+
         validateId(
             req.params.id,
             "Invalid medicine request ID."
         );
 
         const filter = {
-
             _id: req.params.id
-
         };
 
-        // NGO can see only own requests
+        // ==================================
+        // ROLE-BASED OWNERSHIP FILTER
+        // ==================================
 
         if (req.user.role === "ngo") {
+
+            // NGO can only see its own requests.
 
             filter.ngoId = req.user.id;
 
         } else if (req.user.role === "donor") {
 
-            // Donor can see only requests
-            // associated with own inventory
+            // Donor can only see requests
+            // associated with its own inventory.
 
             filter.donorId = req.user.id;
 
@@ -775,6 +828,10 @@ const getRequestById = async (req, res) => {
             );
 
         }
+
+        // ==================================
+        // RETRIEVE MEDICINE REQUEST
+        // ==================================
 
         const request =
             await MedicineRequest.findOne(filter)
@@ -803,6 +860,7 @@ const getRequestById = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
@@ -814,10 +872,18 @@ const cancelRequest = async (req, res) => {
 
     try {
 
+        // ==================================
+        // VALIDATE REQUEST ID
+        // ==================================
+
         validateId(
             req.params.id,
             "Invalid medicine request ID."
         );
+
+        // ==================================
+        // VALIDATE REQUEST BODY
+        // ==================================
 
         validateBody(
             req.body ?? {},
@@ -825,6 +891,10 @@ const cancelRequest = async (req, res) => {
         );
 
         let reason = null;
+
+        // ==================================
+        // VALIDATE CANCELLATION REASON
+        // ==================================
 
         if (req.body?.reason !== undefined) {
 
@@ -847,36 +917,53 @@ const cancelRequest = async (req, res) => {
 
         }
 
+        // ==================================
+        // CANCEL OWN PENDING REQUEST
+        // ==================================
+
         // Only the owning NGO can cancel
         // its own pending request.
+
+        // Pending requests have not reserved
+        // inventory, so no stock restoration
+        // is required here.
 
         const request =
             await MedicineRequest.findOneAndUpdate(
 
                 {
+
                     _id: req.params.id,
 
                     ngoId: req.user.id,
 
                     status: "Pending"
+
                 },
 
                 {
+
                     $set: {
 
-                        status: "Cancelled",
+                        status:
+                            "Cancelled",
 
-                        cancelledAt: new Date(),
+                        cancelledAt:
+                            new Date(),
 
-                        cancellationReason: reason
+                        cancellationReason:
+                            reason
 
                     }
+
                 },
 
                 {
+
                     new: true,
 
                     runValidators: true
+
                 }
 
             );
@@ -890,6 +977,10 @@ const cancelRequest = async (req, res) => {
             );
 
         }
+
+        // ==================================
+        // RETURN CANCELLATION RESPONSE
+        // ==================================
 
         return res.status(200).json({
 
@@ -907,10 +998,11 @@ const cancelRequest = async (req, res) => {
         return handleError(res, error);
 
     }
+
 };
 
 // ==========================================
-// EXPORT CONTROLLER FUNCTIONS
+// EXPORT ALL CONTROLLER FUNCTIONS
 // ==========================================
 
 module.exports = {

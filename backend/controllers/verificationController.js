@@ -1,3 +1,4 @@
+
 // ==========================================
 // MEDISHARE VERIFICATION CONTROLLER
 // ==========================================
@@ -9,7 +10,16 @@ const User = require("../models/User");
 const AuditLog = require("../models/AuditLog");
 
 // ==========================================
-// CONSTANTS AND HELPER FUNCTIONS
+// IMPORT DEMO CONFIGURATION
+// ==========================================
+
+const {
+    DEMO_DATABASE,
+    isLocalDemoEnabled
+} = require("../config/demoMode");
+
+// ==========================================
+// CONSTANTS
 // ==========================================
 
 const organizationTypes = [
@@ -41,6 +51,10 @@ const safeStatusFields = [
     "updatedAt"
 ].join(" ");
 
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
+
 function sendError(res, status, message) {
     return res.status(status).json({
         success: false,
@@ -54,6 +68,10 @@ class RequestError extends Error {
         this.status = status;
     }
 }
+
+// ==========================================
+// ERROR HANDLING
+// ==========================================
 
 function handleError(res, error, context) {
 
@@ -93,6 +111,10 @@ function handleError(res, error, context) {
     );
 }
 
+// ==========================================
+// ROLE VALIDATION
+// ==========================================
+
 function checkRole(req, allowedRoles) {
 
     if (!req.user) {
@@ -120,6 +142,10 @@ function checkRole(req, allowedRoles) {
     }
 }
 
+// ==========================================
+// QUERY VALIDATION
+// ==========================================
+
 function validateQuery(req, allowedFields) {
 
     const invalidFields = Object.keys(req.query).filter(
@@ -133,6 +159,10 @@ function validateQuery(req, allowedFields) {
         );
     }
 }
+
+// ==========================================
+// REQUEST BODY VALIDATION
+// ==========================================
 
 function validateBody(body, allowedFields) {
 
@@ -159,6 +189,10 @@ function validateBody(body, allowedFields) {
     }
 }
 
+// ==========================================
+// APPLICATION ID VALIDATION
+// ==========================================
+
 function validateApplicationId(id) {
 
     if (!mongoose.isObjectIdOrHexString(id)) {
@@ -168,6 +202,10 @@ function validateApplicationId(id) {
         );
     }
 }
+
+// ==========================================
+// PAGINATION
+// ==========================================
 
 function getPagination(query) {
 
@@ -208,6 +246,10 @@ function getPagination(query) {
     };
 }
 
+// ==========================================
+// REASON VALIDATION
+// ==========================================
+
 function validateReason(reason) {
 
     if (
@@ -224,14 +266,25 @@ function validateReason(reason) {
     return reason.trim();
 }
 
-// Only enable simulated administrative decisions
-// in the explicitly configured local demo environment.
+// ==========================================
+// SYNTHETIC DEMO MODE VALIDATION
+// ==========================================
 
 function requireDemoMode() {
 
+    // Ensure the database connection is active
+    // and points to the isolated demo database.
+
+    const correctDatabase =
+        mongoose.connection.readyState === 1 &&
+        mongoose.connection.name === DEMO_DATABASE;
+
+    // Administrative verification decisions
+    // remain restricted to the local simulation.
+
     if (
-        process.env.NODE_ENV !== "development" ||
-        process.env.MEDISHARE_DEMO_VERIFICATION !== "true"
+        !isLocalDemoEnabled() ||
+        !correctDatabase
     ) {
         throw new RequestError(
             403,
@@ -278,6 +331,8 @@ const applyForVerification = async (req, res) => {
             address
         ];
 
+        // Validate required fields
+
         if (
             requiredFields.some(
                 field =>
@@ -292,6 +347,8 @@ const applyForVerification = async (req, res) => {
             );
         }
 
+        // Validate organisation type
+
         if (
             !organizationTypes.includes(
                 organizationType.trim()
@@ -303,6 +360,8 @@ const applyForVerification = async (req, res) => {
                 "Invalid organisation type."
             );
         }
+
+        // Normalize official email
 
         const normalizedEmail =
             officialEmail.trim().toLowerCase();
@@ -318,6 +377,8 @@ const applyForVerification = async (req, res) => {
             );
         }
 
+        // Validate contact number
+
         const phoneRegex = /^\+?[0-9]{7,15}$/;
 
         if (!phoneRegex.test(contactNumber.trim())) {
@@ -327,6 +388,8 @@ const applyForVerification = async (req, res) => {
                 "Please provide a valid contact number."
             );
         }
+
+        // Retrieve current user
 
         const user = await User.findById(req.user.id)
             .select(
@@ -341,6 +404,8 @@ const applyForVerification = async (req, res) => {
             );
         }
 
+        // Recheck account role
+
         if (!["donor", "ngo"].includes(user.role)) {
             return sendError(
                 res,
@@ -349,6 +414,8 @@ const applyForVerification = async (req, res) => {
             );
         }
 
+        // Prevent duplicate verification
+
         if (user.isVerified === true) {
             return sendError(
                 res,
@@ -356,6 +423,8 @@ const applyForVerification = async (req, res) => {
                 "Your organisation is already verified."
             );
         }
+
+        // Verify organisation name
 
         if (
             organizationName.trim().toLowerCase() !==
@@ -367,6 +436,8 @@ const applyForVerification = async (req, res) => {
                 "Organisation name must match your registered organisation."
             );
         }
+
+        // Check for active applications
 
         const existingApplication =
             await Verification.findOne({
@@ -384,6 +455,8 @@ const applyForVerification = async (req, res) => {
                 status: existingApplication.status
             });
         }
+
+        // Create verification application
 
         const application = new Verification({
 
@@ -415,18 +488,28 @@ const applyForVerification = async (req, res) => {
         const savedApplication =
             await application.save();
 
+        // Return application information
+
         return res.status(201).json({
+
             success: true,
+
             message:
                 "Verification application submitted successfully!",
+
             application: {
+
                 id: savedApplication._id,
+
                 organizationName:
                     savedApplication.organizationName,
+
                 organizationType:
                     savedApplication.organizationType,
+
                 status:
                     savedApplication.status,
+
                 createdAt:
                     savedApplication.createdAt
             }
@@ -453,10 +536,18 @@ const getMyVerificationStatus = async (req, res) => {
 
         checkRole(req, ["donor", "ngo"]);
 
-        validateQuery(req, ["page", "limit"]);
+        validateQuery(req, [
+            "page",
+            "limit"
+        ]);
 
-        const { page, limit, skip } =
-            getPagination(req.query);
+        const {
+            page,
+            limit,
+            skip
+        } = getPagination(req.query);
+
+        // Retrieve authenticated user
 
         const user = await User.findById(req.user.id)
             .select(
@@ -479,6 +570,8 @@ const getMyVerificationStatus = async (req, res) => {
                 "Access denied."
             );
         }
+
+        // Only retrieve user's own applications
 
         const filter = {
             userId: user._id
@@ -509,10 +602,10 @@ const getMyVerificationStatus = async (req, res) => {
                 .lean(),
 
             Verification.countDocuments(filter)
-
         ]);
 
         return res.status(200).json({
+
             success: true,
 
             message:
@@ -534,9 +627,13 @@ const getMyVerificationStatus = async (req, res) => {
             applications,
 
             pagination: {
+
                 page,
+
                 limit,
+
                 totalApplications,
+
                 totalPages:
                     Math.ceil(totalApplications / limit)
             }
@@ -585,7 +682,9 @@ const getAllVerifications = async (req, res) => {
 
         const filter = {};
 
-        // Filter by status
+        // ==================================
+        // FILTER BY STATUS
+        // ==================================
 
         if (status !== undefined) {
 
@@ -603,7 +702,9 @@ const getAllVerifications = async (req, res) => {
             filter.status = status;
         }
 
-        // Filter by organisation type
+        // ==================================
+        // FILTER BY ORGANISATION TYPE
+        // ==================================
 
         if (organizationType !== undefined) {
 
@@ -624,8 +725,9 @@ const getAllVerifications = async (req, res) => {
                 organizationType;
         }
 
-        // Search by organisation name
-        // or registration number
+        // ==================================
+        // SEARCH APPLICATIONS
+        // ==================================
 
         if (search !== undefined) {
 
@@ -664,6 +766,8 @@ const getAllVerifications = async (req, res) => {
             }
         }
 
+        // Return only necessary fields
+
         const safeFields = [
             "_id",
             "userId",
@@ -695,10 +799,10 @@ const getAllVerifications = async (req, res) => {
 
             Verification.countDocuments(filter)
                 .maxTimeMS(5000)
-
         ]);
 
         return res.status(200).json({
+
             success: true,
 
             message:
@@ -707,9 +811,13 @@ const getAllVerifications = async (req, res) => {
             applications,
 
             pagination: {
+
                 page,
+
                 limit,
+
                 totalApplications,
+
                 totalPages:
                     Math.ceil(totalApplications / limit)
             }
@@ -770,6 +878,7 @@ const getVerificationById = async (req, res) => {
 
         const application =
             await Verification.findById(req.params.id)
+
                 .select(safeFields)
 
                 .populate({
@@ -799,6 +908,7 @@ const getVerificationById = async (req, res) => {
         }
 
         return res.status(200).json({
+
             success: true,
 
             message:
@@ -827,15 +937,26 @@ async function processVerificationDecision(
     decision
 ) {
 
+    // Validate administrator access
+
     checkRole(req, ["admin"]);
 
+    // Validate synthetic demo configuration
+    // and runtime database isolation
+
     requireDemoMode();
+
+    // Validate application ID
 
     validateApplicationId(req.params.id);
 
     validateQuery(req, []);
 
     let reason = null;
+
+    // ======================================
+    // VALIDATE DECISION REQUEST
+    // ======================================
 
     if (decision === "Approved") {
 
@@ -844,6 +965,7 @@ async function processVerificationDecision(
         ]);
 
         if (req.body.demoAcknowledged !== true) {
+
             throw new RequestError(
                 400,
                 "Confirm that this is a synthetic demo application."
@@ -852,10 +974,18 @@ async function processVerificationDecision(
 
     } else {
 
-        validateBody(req.body, ["reason"]);
+        validateBody(req.body, [
+            "reason"
+        ]);
 
-        reason = validateReason(req.body.reason);
+        reason = validateReason(
+            req.body.reason
+        );
     }
+
+    // ======================================
+    // ALLOWED STATUS TRANSITIONS
+    // ======================================
 
     const allowedTransitions = {
 
@@ -866,6 +996,10 @@ async function processVerificationDecision(
         Revoked: "Approved"
     };
 
+    // ======================================
+    // AUDIT ACTION TYPES
+    // ======================================
+
     const auditActions = {
 
         Approved: "VERIFICATION_APPROVED",
@@ -875,13 +1009,17 @@ async function processVerificationDecision(
         Revoked: "VERIFICATION_REVOKED"
     };
 
-    // All database changes inside this transaction
-    // must succeed together.
+    // ======================================
+    // DATABASE TRANSACTION
+    // ======================================
 
     return mongoose.connection.transaction(
+
         async (session) => {
 
-            // Recheck administrator account
+            // ==================================
+            // RECHECK ADMINISTRATOR ACCOUNT
+            // ==================================
 
             const admin = await User.findById(
                 req.user.id
@@ -890,6 +1028,7 @@ async function processVerificationDecision(
                 .session(session);
 
             if (!admin) {
+
                 throw new RequestError(
                     401,
                     "User account no longer exists."
@@ -897,13 +1036,16 @@ async function processVerificationDecision(
             }
 
             if (admin.role !== "admin") {
+
                 throw new RequestError(
                     403,
                     "Administrator access required."
                 );
             }
 
-            // Find verification application
+            // ==================================
+            // FIND VERIFICATION APPLICATION
+            // ==================================
 
             const application =
                 await Verification.findById(
@@ -911,25 +1053,31 @@ async function processVerificationDecision(
                 ).session(session);
 
             if (!application) {
+
                 throw new RequestError(
                     404,
                     "Verification application not found."
                 );
             }
 
-            // Prevent invalid status transitions
+            // ==================================
+            // VALIDATE STATUS TRANSITION
+            // ==================================
 
             const expectedStatus =
                 allowedTransitions[decision];
 
             if (application.status !== expectedStatus) {
+
                 throw new RequestError(
                     409,
                     `Only ${expectedStatus} applications can be changed to ${decision}.`
                 );
             }
 
-            // Find the organisation's user account
+            // ==================================
+            // FIND ORGANISATION USER
+            // ==================================
 
             const user = await User.findById(
                 application.userId
@@ -940,31 +1088,38 @@ async function processVerificationDecision(
                 .session(session);
 
             if (!user) {
+
                 throw new RequestError(
                     404,
                     "Organisation user account not found."
                 );
             }
 
+            // Validate organisation role
+
             if (!["donor", "ngo"].includes(user.role)) {
+
                 throw new RequestError(
                     409,
                     "Invalid organisation account role."
                 );
             }
 
-            // An administrator cannot review
-            // their own application
+            // ==================================
+            // PREVENT SELF-REVIEW
+            // ==================================
 
             if (user._id.equals(admin._id)) {
+
                 throw new RequestError(
                     403,
                     "Self-review is not permitted."
                 );
             }
 
-            // Confirm organisation identity matches
-            // its registered account before approval
+            // ==================================
+            // VALIDATE ORGANISATION IDENTITY
+            // ==================================
 
             if (
                 decision === "Approved" &&
@@ -975,13 +1130,16 @@ async function processVerificationDecision(
                     .trim()
                     .toLowerCase()
             ) {
+
                 throw new RequestError(
                     409,
                     "Organisation details no longer match the registered account."
                 );
             }
 
-            // Capture old values for audit log
+            // ==================================
+            // CAPTURE PREVIOUS VALUES
+            // ==================================
 
             const previousStatus =
                 application.status;
@@ -989,12 +1147,15 @@ async function processVerificationDecision(
             const previousIsVerified =
                 user.isVerified === true;
 
-            // Check account and application consistency
+            // ==================================
+            // VALIDATE ACCOUNT CONSISTENCY
+            // ==================================
 
             if (
                 previousIsVerified !==
                 (previousStatus === "Approved")
             ) {
+
                 throw new RequestError(
                     409,
                     "Account verification status is inconsistent. Administrative review is required."
@@ -1003,80 +1164,107 @@ async function processVerificationDecision(
 
             const now = new Date();
 
-            // ==========================================
-            // APPROVAL
-            // ==========================================
+            // ==================================
+            // APPROVE APPLICATION
+            // ==================================
 
             if (decision === "Approved") {
 
-                application.status = "Approved";
+                application.status =
+                    "Approved";
 
-                application.reviewedBy = admin._id;
+                application.reviewedBy =
+                    admin._id;
 
-                application.reviewedAt = now;
+                application.reviewedAt =
+                    now;
 
-                application.rejectionReason = null;
+                application.rejectionReason =
+                    null;
 
-                application.revokedBy = null;
+                application.revokedBy =
+                    null;
 
-                application.revokedAt = null;
+                application.revokedAt =
+                    null;
 
-                application.revocationReason = null;
+                application.revocationReason =
+                    null;
             }
 
-            // ==========================================
-            // REJECTION
-            // ==========================================
+            // ==================================
+            // REJECT APPLICATION
+            // ==================================
 
             if (decision === "Rejected") {
 
-                application.status = "Rejected";
+                application.status =
+                    "Rejected";
 
-                application.reviewedBy = admin._id;
+                application.reviewedBy =
+                    admin._id;
 
-                application.reviewedAt = now;
+                application.reviewedAt =
+                    now;
 
-                application.rejectionReason = reason;
+                application.rejectionReason =
+                    reason;
 
-                application.revokedBy = null;
+                application.revokedBy =
+                    null;
 
-                application.revokedAt = null;
+                application.revokedAt =
+                    null;
 
-                application.revocationReason = null;
+                application.revocationReason =
+                    null;
             }
 
-            // ==========================================
-            // REVOCATION
-            // ==========================================
+            // ==================================
+            // REVOKE APPLICATION
+            // ==================================
 
             if (decision === "Revoked") {
 
-                application.status = "Revoked";
+                application.status =
+                    "Revoked";
 
-                application.revokedBy = admin._id;
+                application.revokedBy =
+                    admin._id;
 
-                application.revokedAt = now;
+                application.revokedAt =
+                    now;
 
-                application.revocationReason = reason;
+                application.revocationReason =
+                    reason;
 
-                // Keep original approval reviewer
-                // and original approval date.
+                // Preserve the original approval
+                // reviewer and approval date.
             }
+
+            // ==================================
+            // DETERMINE NEW VERIFICATION STATUS
+            // ==================================
 
             const newIsVerified =
                 decision === "Approved";
 
-            // Save verification application.
-            // Document validation remains enabled.
+            // ==================================
+            // SAVE VERIFICATION APPLICATION
+            // ==================================
 
             await application.save({
                 session
             });
 
-            // Update associated user account
+            // ==================================
+            // UPDATE ASSOCIATED USER ACCOUNT
+            // ==================================
 
             const userUpdate = await User.updateOne(
+
                 {
+
                     _id: user._id,
 
                     role: user.role,
@@ -1084,43 +1272,60 @@ async function processVerificationDecision(
                     organizationName:
                         user.organizationName,
 
-                    isVerified: previousIsVerified
+                    isVerified:
+                        previousIsVerified
                 },
+
                 {
                     $set: {
-                        isVerified: newIsVerified
+
+                        isVerified:
+                            newIsVerified
                     }
                 },
+
                 {
                     session,
+
                     runValidators: true
                 }
             );
 
+            // Prevent inconsistent account updates
+
             if (userUpdate.matchedCount !== 1) {
+
                 throw new RequestError(
                     409,
                     "Organisation account changed during review."
                 );
             }
 
-            // Create audit log in the same transaction
+            // ==================================
+            // CREATE VERIFICATION AUDIT LOG
+            // ==================================
 
             const auditLog = new AuditLog({
 
-                actorId: admin._id,
+                actorId:
+                    admin._id,
 
-                actorRole: "admin",
+                actorRole:
+                    "admin",
 
-                action: auditActions[decision],
+                action:
+                    auditActions[decision],
 
-                targetUserId: user._id,
+                targetUserId:
+                    user._id,
 
-                verificationId: application._id,
+                verificationId:
+                    application._id,
 
                 previousStatus,
 
-                newStatus: decision,
+                newStatus:
+                    decision,
 
                 previousIsVerified,
 
@@ -1128,24 +1333,32 @@ async function processVerificationDecision(
 
                 reason,
 
-                demoOnly: true
+                demoOnly:
+                    true
             });
+
+            // Save audit log in the same transaction
 
             await auditLog.save({
                 session
             });
 
-            // Return only necessary information
+            // ==================================
+            // RETURN TRANSACTION RESULT
+            // ==================================
 
             return {
 
                 application: {
-                    id: application._id,
+
+                    id:
+                        application._id,
 
                     organizationName:
                         application.organizationName,
 
-                    status: application.status,
+                    status:
+                        application.status,
 
                     reviewedBy:
                         application.reviewedBy,
@@ -1167,17 +1380,22 @@ async function processVerificationDecision(
                 },
 
                 user: {
-                    id: user._id,
+
+                    id:
+                        user._id,
 
                     organizationName:
                         user.organizationName,
 
-                    isVerified: newIsVerified
+                    isVerified:
+                        newIsVerified
                 },
 
-                auditLogId: auditLog._id,
+                auditLogId:
+                    auditLog._id,
 
-                demoOnly: true
+                demoOnly:
+                    true
             };
         }
     );
@@ -1199,6 +1417,7 @@ const approveVerification = async (req, res) => {
             );
 
         return res.status(200).json({
+
             success: true,
 
             message:
@@ -1233,6 +1452,7 @@ const rejectVerification = async (req, res) => {
             );
 
         return res.status(200).json({
+
             success: true,
 
             message:
@@ -1267,6 +1487,7 @@ const revokeVerification = async (req, res) => {
             );
 
         return res.status(200).json({
+
             success: true,
 
             message:
@@ -1298,7 +1519,10 @@ const getVerificationAudit = async (req, res) => {
 
         validateApplicationId(req.params.id);
 
-        validateQuery(req, ["page", "limit"]);
+        validateQuery(req, [
+            "page",
+            "limit"
+        ]);
 
         const {
             page,
@@ -1306,18 +1530,25 @@ const getVerificationAudit = async (req, res) => {
             skip
         } = getPagination(req.query);
 
+        // Check whether application exists
+
         const application =
-            await Verification.findById(req.params.id)
+            await Verification.findById(
+                req.params.id
+            )
                 .select("_id")
                 .lean();
 
         if (!application) {
+
             return sendError(
                 res,
                 404,
                 "Verification application not found."
             );
         }
+
+        // Retrieve audit logs for this application
 
         const filter = {
             verificationId: application._id
@@ -1329,22 +1560,27 @@ const getVerificationAudit = async (req, res) => {
         ] = await Promise.all([
 
             AuditLog.find(filter)
+
                 .populate({
                     path: "actorId",
                     select: "_id name role"
                 })
+
                 .sort({
                     createdAt: -1,
                     _id: -1
                 })
+
                 .skip(skip)
+
                 .limit(limit)
+
                 .maxTimeMS(5000)
+
                 .lean(),
 
             AuditLog.countDocuments(filter)
                 .maxTimeMS(5000)
-
         ]);
 
         return res.status(200).json({
@@ -1357,9 +1593,13 @@ const getVerificationAudit = async (req, res) => {
             auditLogs,
 
             pagination: {
+
                 page,
+
                 limit,
+
                 totalLogs,
+
                 totalPages:
                     Math.ceil(totalLogs / limit)
             }
